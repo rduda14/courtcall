@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourtCall — RacquetX 2027</title>
+<meta name="description" content="CourtCall is the open call for community-driven sessions at RacquetX 2027. Submit a session, back the ones you want to see, and help shape the program.">
+<style>html,body{margin:0;padding:0}*{box-sizing:border-box}body{background:#F6F2E7}</style>
+</head>
+<body>
+<!-- RacquetX CourtCall — Panel Picker prototype (RacquetX brand) -->
+<div id="rx-root"></div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  #rx-root {
+    /* RacquetX 2027 brand */
+    --pine: #014B48;          /* teal — primary dark surface */
+    --pine-deep: #0E3B33;     /* pine — nav / deepest surface */
+    --pine-tint: #E6F1EE;     /* pale teal tint on light */
+    --mint: #C1F4EC;          /* accent on dark */
+    --cream: #F6F2E7;         /* primary light background */
+    --cream-dim: #EDE8D6;     /* secondary light background */
+    --paper: #FFFFFF;
+    --ink: #1A2A28;           /* text dark */
+    --muted: #3D5550;         /* text mid */
+    --butter: #C1F4EC;        /* accent slot -> mint */
+    --butter-dim: #E4F7F3;
+    --gold: #014B48;          /* on-light accent -> teal */
+    --line: #D6DDD8;
+    --brick: #9A3B2A;
+    --brick-dim: #EFDED8;
+
+    --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-body: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    --font-mono: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--cream);
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #rx-root * { box-sizing: border-box; }
+
+  #rx-root .rx-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ---------- Demo bar ---------- */
+  #rx-root .rx-demo {
+    background: #10302B;
+    color: var(--cream);
+    border-bottom: 1px solid rgba(255,250,242,0.12);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  #rx-root .rx-demo-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 9px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #rx-root .rx-demo-tag {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--butter);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  #rx-root .rx-demo-label {
+    color: #9DB0AB;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  #rx-root .rx-demo-jumps { display: flex; gap: 4px; flex-wrap: wrap; }
+  #rx-root .rx-demo-jump {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(255,250,242,0.06);
+    border: 1px solid rgba(255,250,242,0.16);
+    color: #CFDAD7;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+  #rx-root .rx-demo-jump:hover { background: rgba(255,250,242,0.14); color: var(--cream); }
+  #rx-root .rx-demo-jump.active {
+    background: var(--butter);
+    border-color: var(--butter);
+    color: var(--pine-deep);
+  }
+  #rx-root .rx-demo-reset {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid rgba(255,250,242,0.2);
+    color: #9DB0AB;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  #rx-root .rx-demo-reset:hover { color: var(--cream); border-color: rgba(255,250,242,0.45); }
+
+  /* ---------- Header ---------- */
+  #rx-root .rx-header {
+    background: var(--pine);
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,250,242,0.03) 0 2px, transparent 2px 24px);
+    color: var(--cream);
+    padding: 30px 20px 0;
+    margin-bottom: 28px;
+  }
+  #rx-root .rx-header-inner { max-width: 980px; margin: 0 auto; }
+  #rx-root .rx-home-link { display: inline-block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); background: none; border: none; cursor: pointer; padding: 0; margin: 0 0 14px; }
+  #rx-root .rx-home-link:hover { text-decoration: underline; }
+  #rx-root .rx-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--butter);
+    margin: 0 0 8px;
+  }
+  #rx-root .rx-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 46px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    line-height: 1.0;
+  }
+  #rx-root .rx-subtitle {
+    font-size: 14.5px;
+    color: #CBD8D4;
+    margin: 0 0 24px;
+    max-width: 540px;
+    line-height: 1.5;
+  }
+  #rx-root .rx-tabs {
+    display: flex;
+    gap: 2px;
+    border-top: 1px solid rgba(255,250,242,0.16);
+    overflow-x: auto;
+  }
+  #rx-root .rx-tab {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    color: #9DB0AB;
+    padding: 14px 16px 12px;
+    cursor: pointer;
+    position: relative;
+    top: 1px;
+    white-space: nowrap;
+  }
+  #rx-root .rx-tab.active { color: var(--cream); border-bottom: 2px solid var(--butter); }
+  #rx-root .rx-tab:hover:not(.active) { color: var(--cream); }
+
+  #rx-root .rx-phase-bar {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #rx-root .rx-phase-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 4px 11px;
+    background: var(--pine);
+    color: var(--cream);
+  }
+  #rx-root .rx-phase-dates { font-size: 12px; color: var(--muted); }
+
+  #rx-root .rx-locked, #rx-root .rx-empty {
+    text-align: center;
+    padding: 54px 20px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  #rx-root .rx-locked-title, #rx-root .rx-empty-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  #rx-root .rx-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  #rx-root .rx-kpi-card { border: 1px solid var(--line); padding: 13px 15px; background: var(--paper); }
+  #rx-root .rx-kpi-num { font-family: var(--font-mono); font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--pine); }
+  #rx-root .rx-kpi-target { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  #rx-root .rx-kpi-input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #rx-root .rx-kpi-input-row input { width: 120px !important; }
+
+  /* ---------- Generic ---------- */
+  #rx-root h2.rx-section-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 25px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  #rx-root .rx-section-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 22px; line-height: 1.55; max-width: 640px; }
+  #rx-root .rx-card { background: var(--paper); border: 1px solid var(--line); padding: 22px; margin-bottom: 14px; }
+  #rx-root label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 15px 0 5px;
+  }
+  #rx-root .rx-card > form > label:first-child, #rx-root label.rx-first { margin-top: 0; }
+  #rx-root input[type=text], #rx-root input[type=email], #rx-root textarea, #rx-root select {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 0;
+  }
+  #rx-root input:focus, #rx-root textarea:focus, #rx-root select:focus { outline: 2px solid var(--pine); outline-offset: 1px; }
+  #rx-root textarea { resize: vertical; min-height: 92px; line-height: 1.5; }
+  #rx-root .rx-row { display: flex; gap: 14px; }
+  #rx-root .rx-row > div { flex: 1; min-width: 0; }
+  #rx-root .rx-count { float: right; font-family: var(--font-mono); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  #rx-root .rx-count.over { color: var(--brick); }
+
+  #rx-root button.rx-btn, #rx-root .rx-btn {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 11px 20px;
+    border: 1px solid var(--pine);
+    border-radius: 0;
+    cursor: pointer;
+    background: var(--pine);
+    color: var(--cream);
+    text-decoration: none;
+    text-align: center;
+  }
+  #rx-root .rx-btn:hover { background: var(--pine-deep); border-color: var(--pine-deep); }
+  #rx-root .rx-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #rx-root .rx-btn.rx-btn-accent { background: var(--butter); border-color: var(--butter); color: var(--pine-deep); }
+  #rx-root .rx-btn.rx-btn-accent:hover { background: #ECD679; border-color: #ECD679; }
+  #rx-root .rx-btn.rx-btn-ghost { background: none; color: var(--pine); }
+  #rx-root .rx-btn.rx-btn-ghost:hover { background: var(--pine-tint); }
+  #rx-root .rx-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #rx-root .rx-btn-sm { padding: 7px 12px; font-size: 11px; letter-spacing: 0.08em; }
+  #rx-root .rx-link-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    color: var(--brick);
+    cursor: pointer;
+    padding: 0;
+  }
+  #rx-root .rx-link-btn:hover { text-decoration: underline; }
+
+  #rx-root .rx-msg { font-size: 13px; padding: 11px 13px; margin: 12px 0; border-left: 3px solid; }
+  #rx-root .rx-msg.ok { background: var(--pine-tint); color: var(--pine-deep); border-color: var(--pine); }
+  #rx-root .rx-msg.err { background: var(--brick-dim); color: var(--brick); border-color: var(--brick); }
+
+  /* ---------- Submission card / detail ---------- */
+  #rx-root .rx-sub-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  #rx-root .rx-sub-title { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.15; margin: 0 0 6px; }
+  #rx-root .rx-tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
+  #rx-root .rx-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    background: var(--pine-tint);
+    color: var(--pine);
+  }
+  #rx-root .rx-tag.butter { background: var(--butter-dim); color: var(--gold); }
+  #rx-root .rx-desc { font-size: 14px; line-height: 1.6; color: #3A362F; margin: 0 0 12px; }
+  #rx-root .rx-presenter { font-size: 12.5px; color: var(--muted); }
+
+  #rx-root .rx-takeaways { margin: 4px 0 14px; padding: 0; list-style: none; }
+  #rx-root .rx-takeaways li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 4px 0 4px 22px;
+    position: relative;
+    color: #3A362F;
+  }
+  #rx-root .rx-takeaways li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 11px;
+    width: 8px; height: 8px;
+    background: var(--butter);
+    border: 1px solid var(--gold);
+  }
+  #rx-root .rx-mini-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+
+  #rx-root .rx-speakers-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  #rx-root .rx-speaker-chip { display: flex; align-items: center; gap: 10px; }
+  #rx-root .rx-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; }
+  #rx-root .rx-speaker-name { font-size: 13.5px; font-weight: 600; }
+  #rx-root .rx-speaker-role { font-size: 12px; color: var(--muted); }
+
+  #rx-root .rx-status-pill { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; white-space: nowrap; }
+  #rx-root .rx-status-submitted { background: var(--cream-dim); color: var(--muted); }
+  #rx-root .rx-status-needs_review { background: var(--butter); color: #5A4A1C; }
+  #rx-root .rx-status-accepted { background: var(--pine); color: var(--cream); }
+  #rx-root .rx-status-waitlist { background: var(--butter); color: #5A4A1C; }
+  #rx-root .rx-status-rejected { background: var(--brick-dim); color: var(--brick); }
+
+  /* ---------- Scoreboard box ---------- */
+  #rx-root .rx-score-box { font-family: var(--font-mono); text-align: center; padding: 7px 12px; min-width: 66px; background: var(--pine); color: var(--cream); }
+  #rx-root .rx-score-box .rx-score-num { font-size: 21px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  #rx-root .rx-score-box .rx-score-label { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--butter); margin-top: 3px; }
+
+  /* ---------- Thumbs voting ---------- */
+  #rx-root .rx-thumbs { display: flex; gap: 8px; }
+  #rx-root .rx-thumb {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 9px 15px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    cursor: pointer; border-radius: 0;
+  }
+  #rx-root .rx-thumb svg { width: 15px; height: 15px; }
+  #rx-root .rx-thumb.down svg { transform: rotate(180deg); }
+  #rx-root .rx-thumb .rx-thumb-n { font-variant-numeric: tabular-nums; color: var(--muted); }
+  #rx-root .rx-thumb:hover:not(:disabled) { border-color: var(--pine); }
+  #rx-root .rx-thumb.up.active { background: var(--pine); border-color: var(--pine); color: var(--cream); }
+  #rx-root .rx-thumb.up.active .rx-thumb-n { color: var(--butter); }
+  #rx-root .rx-thumb.down.active { background: var(--brick); border-color: var(--brick); color: var(--cream); }
+  #rx-root .rx-thumb.down.active .rx-thumb-n { color: #FBEAE6; }
+  #rx-root .rx-thumb:disabled { opacity: 0.5; cursor: not-allowed; }
+  #rx-root .rx-thumb:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* ---------- Voter budget bar ---------- */
+  #rx-root .rx-budget {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--pine-tint); border: 1px solid var(--line);
+    padding: 11px 15px; margin-bottom: 18px; font-size: 13px;
+  }
+  #rx-root .rx-budget b { font-weight: 600; }
+  #rx-root .rx-budget .rx-pips { display: inline-flex; gap: 4px; }
+  #rx-root .rx-pip { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--pine); }
+  #rx-root .rx-pip.on { background: var(--pine); }
+  #rx-root .rx-budget-spacer { flex: 1; }
+  #rx-root .rx-link-plain {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    background: none; border: none; color: var(--pine); cursor: pointer; padding: 0; text-decoration: underline;
+  }
+  #rx-root .rx-locktag {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--pine); color: var(--cream); padding: 3px 10px;
+  }
+  #rx-root .rx-notes { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+  #rx-root .rx-note { background: var(--cream); border-left: 3px solid var(--butter); padding: 8px 12px; }
+  #rx-root .rx-note-who { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  #rx-root .rx-note-text { font-size: 13px; line-height: 1.5; color: #3A362F; }
+
+  /* ---------- Email gate ---------- */
+  #rx-root .rx-emailgate { max-width: 460px; margin: 8px auto 0; }
+  #rx-root .rx-emailgate .rx-email-row { display: flex; gap: 8px; }
+  #rx-root .rx-emailgate .rx-email-row input { flex: 1; }
+  #rx-root .rx-email-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+  /* ---------- Community email list (admin) ---------- */
+  #rx-root .rx-emails-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--line); background: var(--cream); margin: 4px 0 12px; }
+  #rx-root .rx-email-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  #rx-root .rx-email-item:last-child { border-bottom: none; }
+  #rx-root .rx-email-item .rx-email-date { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  #rx-root .rx-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- Leaderboard ---------- */
+  #rx-root .rx-lb-row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  #rx-root .rx-lb-seed { font-family: var(--font-mono); font-size: 21px; font-weight: 600; color: var(--line); width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  #rx-root .rx-lb-row:nth-child(1) .rx-lb-seed,
+  #rx-root .rx-lb-row:nth-child(2) .rx-lb-seed,
+  #rx-root .rx-lb-row:nth-child(3) .rx-lb-seed { color: var(--gold); }
+  #rx-root .rx-lb-body { flex: 1; min-width: 0; }
+  #rx-root .rx-lb-title { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+  #rx-root .rx-lb-meta { font-size: 12px; color: var(--muted); }
+
+  /* ---------- Gate ---------- */
+  #rx-root .rx-gate { max-width: 380px; margin: 44px auto; text-align: center; }
+  #rx-root .rx-gate input { text-align: center; letter-spacing: 0.1em; }
+  #rx-root .rx-gate-hint { font-family: var(--font-mono); font-size: 11px; color: var(--muted); background: var(--cream-dim); padding: 9px 11px; margin-top: 14px; line-height: 1.5; }
+  #rx-root .rx-gate-hint b { color: var(--pine); font-weight: 600; }
+
+  /* ---------- Speaker form rows ---------- */
+  #rx-root .rx-speaker-row { border: 1px solid var(--line); border-left: 3px solid var(--pine); padding: 14px 16px; margin-bottom: 12px; background: var(--cream); }
+  #rx-root .rx-speaker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  #rx-root .rx-speaker-n { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine); font-weight: 600; }
+  #rx-root .rx-headshot-field { display: flex; align-items: center; gap: 10px; }
+  #rx-root .rx-headshot-preview {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--cream-dim); border: 1px dashed var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 8px; color: var(--muted); text-align: center;
+    overflow: hidden; flex-shrink: 0;
+  }
+  #rx-root .rx-headshot-preview img { width: 100%; height: 100%; object-fit: cover; }
+  #rx-root .rx-upload-label { cursor: pointer; margin: 0; }
+  #rx-root .rx-consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; }
+  #rx-root .rx-consent input { width: auto !important; margin-top: 2px; }
+  #rx-root .rx-consent-text { font-size: 12.5px; color: var(--muted); line-height: 1.5; text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
+
+  /* ---------- Admin ---------- */
+  #rx-root .rx-admin-item { border-bottom: 1px solid var(--line); }
+  #rx-root .rx-admin-item:last-child { border-bottom: none; }
+  #rx-root .rx-admin-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  #rx-root .rx-admin-row select { width: auto; }
+  #rx-root .rx-admin-notes { padding: 0 0 14px; }
+  #rx-root .rx-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+
+  /* Judging progress */
+  #rx-root .rx-jp-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  #rx-root .rx-jp-row:last-of-type { border-bottom: none; }
+  #rx-root .rx-jp-id { width: 168px; flex-shrink: 0; }
+  #rx-root .rx-jp-name { font-size: 13.5px; font-weight: 600; }
+  #rx-root .rx-jp-adhoc { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 1px 5px; vertical-align: 1px; }
+  #rx-root .rx-jp-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  #rx-root .rx-jp-bar { flex: 1; min-width: 60px; height: 7px; background: var(--cream-dim); overflow: hidden; }
+  #rx-root .rx-jp-fill { height: 100%; background: var(--pine); }
+  #rx-root .rx-jp-count { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; min-width: 40px; text-align: right; }
+  @media (max-width: 640px) {
+    #rx-root .rx-jp-row { flex-wrap: wrap; }
+    #rx-root .rx-jp-id { width: 100%; }
+    #rx-root .rx-jp-bar { order: 3; }
+  }
+
+  /* ---------- Share / public session page ---------- */
+  #rx-root .rx-pub-bar { background: var(--pine); color: var(--cream); }
+  #rx-root .rx-pub-bar-inner { max-width: 780px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #rx-root .rx-pub-brand { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--butter); }
+  #rx-root .rx-pub-back { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cream); text-decoration: none; opacity: 0.85; }
+  #rx-root .rx-pub-back:hover { opacity: 1; }
+  #rx-root .rx-pub-wrap { max-width: 780px; margin: 0 auto; padding: 26px 20px 60px; }
+  #rx-root .rx-pub-hero-title { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+
+  #rx-root .rx-share {
+    background: var(--pine);
+    background-image: repeating-linear-gradient(45deg, rgba(255,250,242,0.03) 0 2px, transparent 2px 24px);
+    color: var(--cream);
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+  #rx-root .rx-share h3 { font-family: var(--font-display); font-weight: 600; font-size: 19px; text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 4px; }
+  #rx-root .rx-share p { font-size: 13px; color: #CBD8D4; margin: 0 0 14px; line-height: 1.5; }
+  #rx-root .rx-share-url { display: flex; gap: 8px; margin-bottom: 14px; }
+  #rx-root .rx-share-url input { background: rgba(255,250,242,0.1); border: 1px solid rgba(255,250,242,0.2); color: var(--cream); font-family: var(--font-mono); font-size: 12px; }
+  #rx-root .rx-share-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  #rx-root .rx-share-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(255,250,242,0.08);
+    border: 1px solid rgba(255,250,242,0.22);
+    color: var(--cream);
+    padding: 9px 13px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  #rx-root .rx-share-btn:hover { background: rgba(255,250,242,0.18); }
+  #rx-root .rx-copied { font-family: var(--font-mono); font-size: 11px; color: var(--butter); margin-left: 8px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    #rx-root .rx-title { font-size: 32px; }
+    #rx-root .rx-pub-hero-title { font-size: 24px; }
+    #rx-root .rx-row { flex-direction: column; gap: 0; }
+    #rx-root .rx-demo-reset { margin-left: 0; }
+    #rx-root .rx-admin-row { flex-wrap: wrap; }
+  }
+  /* ============ LANDING PAGE ============ */
+  #rx-root .rx-lp { color: var(--ink); }
+  #rx-root .rx-lp-sec { padding: 88px 0; }
+  #rx-root .rx-lp-inner { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+  #rx-root .rx-lp-teal { background: var(--pine); color: var(--cream); }
+  #rx-root .rx-lp-pine { background: var(--pine-deep); color: var(--cream); }
+  #rx-root .rx-lp-cream { background: var(--cream); color: var(--ink); }
+  #rx-root .rx-lp-creamdark { background: var(--cream-dim); color: var(--ink); }
+
+  #rx-root .rx-lp-label { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6; margin: 0 0 20px; }
+  #rx-root .rx-lp-label.on-dark { color: var(--mint); opacity: 0.75; }
+  #rx-root .rx-lp-h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4.5vw, 44px); line-height: 1.08; margin: 0 0 20px; letter-spacing: 0.01em; }
+  #rx-root .rx-lp-intro { font-family: var(--font-body); font-size: 20px; line-height: 1.6; color: var(--muted); max-width: 720px; margin: 0 0 44px; }
+  #rx-root .rx-lp-teal .rx-lp-intro, #rx-root .rx-lp-pine .rx-lp-intro { color: rgba(246,242,231,0.75); }
+
+  #rx-root .rx-lp-btn { display: inline-block; font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; padding: 16px 40px; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+  #rx-root .rx-lp-btn-primary { background: var(--mint); color: var(--pine-deep); }
+  #rx-root .rx-lp-btn-primary:hover { background: #D6F8F2; }
+  #rx-root .rx-lp-btn-secondary { background: transparent; border: 1px solid rgba(193,244,236,0.4); color: var(--mint); }
+  #rx-root .rx-lp-btn-secondary:hover { border-color: var(--mint); }
+  #rx-root .rx-lp-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 34px; }
+
+  /* Nav */
+  #rx-root .rx-lp-nav { position: sticky; top: 0; z-index: 40; background: var(--pine-deep); }
+  #rx-root .rx-lp-nav-inner { max-width: 1100px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  #rx-root .rx-lp-logo { font-family: var(--font-mono); font-weight: 600; font-size: 20px; letter-spacing: 0.02em; color: var(--mint); background: none; border: none; cursor: pointer; padding: 0; }
+  #rx-root .rx-lp-navlinks { display: flex; gap: 26px; flex-wrap: wrap; }
+  #rx-root .rx-lp-navlinks a { font-family: var(--font-mono); font-size: 12.5px; font-weight: 400; color: rgba(246,242,231,0.8); text-decoration: none; letter-spacing: 0.02em; }
+  #rx-root .rx-lp-navlinks a:hover { color: var(--mint); }
+
+  /* Hero */
+  #rx-root .rx-lp-hero { position: relative; overflow: hidden; padding: 120px 0 128px; }
+  #rx-root .rx-lp-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(193,244,236,0.08), transparent 70%); pointer-events: none; }
+  #rx-root .rx-lp-hero .rx-lp-inner { position: relative; }
+  #rx-root .rx-lp-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mint); margin: 0 0 26px; }
+  #rx-root .rx-lp-h1 { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(46px, 9vw, 80px); line-height: 1.02; color: var(--cream); margin: 0 0 26px; max-width: 15ch; letter-spacing: 0.005em; }
+  #rx-root .rx-lp-herosub { font-family: var(--font-body); font-size: 20px; line-height: 1.55; color: rgba(246,242,231,0.75); max-width: 620px; margin: 0; }
+
+  /* About strip */
+  #rx-root .rx-lp-about { text-align: center; }
+  #rx-root .rx-lp-about p { font-family: var(--font-body); font-size: 20px; line-height: 1.65; max-width: 760px; margin: 0 auto; color: var(--ink); }
+  #rx-root .rx-lp-about b { color: var(--pine); font-weight: 600; }
+
+  /* Timeline */
+  #rx-root .rx-lp-timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 8px; }
+  #rx-root .rx-lp-timeline::before { content: ''; position: absolute; left: 6%; right: 6%; top: 40px; height: 1px; background: rgba(1,75,72,0.3); z-index: 0; }
+  #rx-root .rx-lp-node { position: relative; z-index: 1; text-align: left; padding-right: 12px; }
+  #rx-root .rx-lp-chip { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream); background: var(--pine); padding: 5px 10px; margin-bottom: 20px; }
+  #rx-root .rx-lp-dot { width: 13px; height: 13px; background: var(--pine); border: 3px solid var(--cream); box-shadow: 0 0 0 1px var(--pine); margin-bottom: 16px; }
+  #rx-root .rx-lp-node h3 { font-family: var(--font-display); font-weight: 600; font-size: 21px; margin: 0 0 6px; }
+  #rx-root .rx-lp-node p { font-family: var(--font-body); font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0; }
+
+  /* Pull quote */
+  #rx-root .rx-lp-pull { text-align: center; }
+  #rx-root .rx-lp-pull p { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.3; color: var(--cream); max-width: 720px; margin: 0 auto; }
+
+  /* Process 2x2 */
+  #rx-root .rx-lp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: rgba(1,75,72,0.1); border: 1px solid rgba(1,75,72,0.1); }
+  #rx-root .rx-lp-card { background: var(--cream); padding: 34px; }
+  #rx-root .rx-lp-step { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pine); opacity: 0.6; margin: 0 0 8px; }
+  #rx-root .rx-lp-card h3 { font-family: var(--font-display); font-weight: 600; font-size: 24px; margin: 0 0 12px; }
+  #rx-root .rx-lp-card p { font-family: var(--font-body); font-size: 16px; line-height: 1.6; color: var(--muted); margin: 0; }
+
+  /* Strong session 3col */
+  #rx-root .rx-lp-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 44px; }
+  #rx-root .rx-lp-feat { border-top: 1px solid rgba(193,244,236,0.25); padding-top: 20px; }
+  #rx-root .rx-lp-feat h3 { font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mint); margin: 0 0 12px; }
+  #rx-root .rx-lp-feat p { font-family: var(--font-body); font-size: 16px; line-height: 1.6; color: rgba(246,242,231,0.75); margin: 0; }
+
+  /* Formats */
+  #rx-root .rx-lp-formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; background: rgba(1,75,72,0.1); border: 1px solid rgba(1,75,72,0.1); }
+  #rx-root .rx-lp-fmt { background: var(--cream); padding: 30px; }
+  #rx-root .rx-lp-fmt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  #rx-root .rx-lp-fmt-name { font-family: var(--font-mono); font-weight: 600; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pine); }
+  #rx-root .rx-lp-fmt-count { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mint); background: var(--pine); padding: 4px 9px; white-space: nowrap; }
+  #rx-root .rx-lp-fmt p { font-family: var(--font-body); font-size: 15.5px; line-height: 1.55; color: var(--muted); margin: 0; }
+
+  /* Community voting 2col */
+  #rx-root .rx-lp-vote { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  #rx-root .rx-lp-vote p { font-family: var(--font-body); font-size: 17px; line-height: 1.65; color: var(--muted); margin: 0 0 18px; }
+  #rx-root .rx-lp-weight { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: rgba(1,75,72,0.12); margin-top: 30px; }
+  #rx-root .rx-lp-weight-b { background: rgba(1,75,72,0.06); padding: 18px 16px; }
+  #rx-root .rx-lp-weight-b .wl { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine); margin-bottom: 6px; }
+  #rx-root .rx-lp-weight-b .wd { font-family: var(--font-body); font-size: 14px; color: var(--muted); }
+  #rx-root .rx-lp-howto h3 { font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pine); margin: 0 0 20px; }
+  #rx-root .rx-lp-howto ol { list-style: none; counter-reset: htv; margin: 0; padding: 0; }
+  #rx-root .rx-lp-howto li { counter-increment: htv; position: relative; padding: 0 0 20px 44px; }
+  #rx-root .rx-lp-howto li::before { content: counter(htv); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--pine); color: var(--cream); font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+  #rx-root .rx-lp-howto li b { font-family: var(--font-body); font-weight: 600; color: var(--ink); }
+  #rx-root .rx-lp-howto li span { display: block; font-family: var(--font-body); font-size: 15px; line-height: 1.55; color: var(--muted); margin-top: 3px; }
+
+  /* Footer CTA */
+  #rx-root .rx-lp-cta { text-align: center; }
+  #rx-root .rx-lp-cta h2 { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(34px, 5vw, 52px); color: var(--cream); margin: 0 0 20px; }
+  #rx-root .rx-lp-cta .rx-lp-ctabody { font-family: var(--font-body); font-size: 19px; line-height: 1.6; color: rgba(246,242,231,0.65); max-width: 620px; margin: 0 auto 34px; }
+  #rx-root .rx-lp-cta .rx-lp-btns { justify-content: center; }
+  #rx-root .rx-lp-contact { margin-top: 40px; padding-top: 26px; border-top: 1px solid rgba(193,244,236,0.25); font-family: var(--font-mono); font-size: 13px; color: rgba(246,242,231,0.7); }
+  #rx-root .rx-lp-contact a { color: var(--mint); text-decoration: none; }
+
+  /* Site footer */
+  #rx-root .rx-lp-foot { background: var(--pine-deep); }
+  #rx-root .rx-lp-foot-inner { max-width: 1100px; margin: 0 auto; padding: 26px 32px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; color: rgba(193,244,236,0.35); }
+  #rx-root .rx-lp-foot-inner a { color: rgba(193,244,236,0.35); text-decoration: none; }
+
+  /* Fade-up */
+  #rx-root .rx-fade { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  #rx-root .rx-fade.rx-in { opacity: 1; transform: none; }
+
+  @media (max-width: 820px) {
+    #rx-root .rx-lp-timeline { grid-template-columns: 1fr 1fr; gap: 36px 24px; }
+    #rx-root .rx-lp-timeline::before { display: none; }
+    #rx-root .rx-lp-grid3 { grid-template-columns: 1fr 1fr; }
+    #rx-root .rx-lp-vote { grid-template-columns: 1fr; gap: 40px; }
+  }
+  @media (max-width: 560px) {
+    #rx-root .rx-lp-sec { padding: 64px 0; }
+    #rx-root .rx-lp-inner, #rx-root .rx-lp-nav-inner, #rx-root .rx-lp-foot-inner { padding-left: 20px; padding-right: 20px; }
+    #rx-root .rx-lp-hero { padding: 80px 0 84px; }
+    #rx-root .rx-lp-grid2, #rx-root .rx-lp-timeline, #rx-root .rx-lp-grid3, #rx-root .rx-lp-weight { grid-template-columns: 1fr; }
+    #rx-root .rx-lp-navlinks { display: none; }
+    #rx-root .rx-lp-btn { display: block; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { #rx-root * { transition: none !important; } #rx-root .rx-fade { opacity: 1; transform: none; } }
+</style>
+
+<script>
+(function () {
+  const CONFIG = {
+    judgePasscode: "RACQUETX-JUDGE",
+    adminPasscode: "RACQUETX-ADMIN",
+    tracks: [
+      "Business & Strategy",
+      "Technology & Innovation",
+      "Player Development",
+      "Media & Content",
+      "Brand & Marketing",
+      "Facility & Operations"
+    ],
+    sessionTypes: ["Panel", "Workshop", "Fireside Chat", "Meetup", "Presentation"],
+    judgeCriteria: ["Relevance to RacquetX", "Quality of proposal", "Speaker fit"],
+    judges: ["Robyn Duda", "Marcus Lee", "Priya Nair", "Chris Alvarez"],
+    limits: { title: 60, description: 600, takeaway: 150 },
+    minVotesForLeaderboard: 1,
+    votesPerEmail: 3,
+    voteCycle: "2027",
+    phases: [
+      { key: 'before_open', label: 'Not Open Yet', start: null, end: '2026-06-14' },
+      { key: 'submissions_open', label: 'Submissions Open', start: '2026-06-15', end: '2026-07-30' },
+      { key: 'evaluator_review', label: 'Evaluator Review', start: '2026-07-31', end: '2026-08-31' },
+      { key: 'voting_open', label: 'Community Voting', start: '2026-09-01', end: '2026-10-01' },
+      { key: 'finalists', label: 'Finalists Announced', start: '2026-10-02', end: '2027-04-09' }
+    ],
+    kpiTargets: { proposals: 50, votes: 300 }
+  };
+
+  // ---------------- Local store (self-contained prototype) ----------------
+  const STORE_KEY = 'courtcall-proto-v5';
+  const store = {
+    data: {},
+    load() { try { const raw = window.localStorage.getItem(STORE_KEY); if (raw) this.data = JSON.parse(raw); } catch (e) { this.data = {}; } },
+    save() { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); } catch (e) {} },
+    get(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+    set(key, val) { this.data[key] = val; this.save(); },
+    del(key) { delete this.data[key]; this.save(); },
+    keys(prefix) { return Object.keys(this.data).filter(k => k.indexOf(prefix) === 0); },
+    clear() { this.data = {}; this.save(); }
+  };
+
+  // ---------------- Seed data ----------------
+  function seed() {
+    const t0 = 1751000000000;
+    const S = [
+      {
+        title: "Padel's U.S. Land Grab: Who Wins the Next 500 Courts",
+        type: "Panel", track: "Business & Strategy", status: "accepted",
+        description: "Capital is pouring into padel, but land, permitting, and operator talent are the real bottlenecks. Three developers break down unit economics, site selection, and the mistakes already sinking early entrants.",
+        takeaways: ["A site-selection checklist that protects your unit economics", "How to structure operator partnerships that actually last", "The three permitting traps that kill early builds"],
+        speakers: [
+          { name: "Elena Vasquez", title: "Founder & CEO", company: "Padel North", email: "elena@padelnorth.co", mobile: "+1 305 555 0142" },
+          { name: "Marcus Reed", title: "Managing Partner", company: "Baseline Capital", email: "marcus@baselinecap.com", mobile: "+1 305 555 0177" }
+        ],
+        submitter: { name: "Elena Vasquez", email: "elena@padelnorth.co", mobile: "+1 305 555 0142" },
+        agg: { up: 11, down: 1 }, judges: { "Robyn Duda": [5,4,5], "Marcus Lee": [4,5,4] }
+      },
+      {
+        title: "Coaching at Scale: Certifying 10,000 New Instructors",
+        type: "Workshop", track: "Player Development", status: "accepted",
+        description: "The sport is growing faster than the coaching pipeline. A hands-on look at certification models, apprenticeship tracks, and how to keep quality high while you 10x headcount.",
+        takeaways: ["A tiered certification model you can launch in 90 days", "How to run apprenticeships that retain new coaches", "Quality-control metrics that scale with headcount"],
+        speakers: [
+          { name: "DeShawn Carter", title: "Director of Coach Education", company: "National Racquet Federation", email: "deshawn@courtcoaches.org", mobile: "+1 786 555 0110" }
+        ],
+        submitter: { name: "DeShawn Carter", email: "deshawn@courtcoaches.org", mobile: "+1 786 555 0110" },
+        agg: { up: 13, down: 2 }, judges: { "Robyn Duda": [5,5,4], "Priya Nair": [4,4,5] }
+      },
+      {
+        title: "Multi-Sport Clubs: Padel + Pickleball + Tennis Under One Roof",
+        type: "Panel", track: "Facility & Operations", status: "accepted",
+        description: "One membership, three sports, endless scheduling conflicts. Operators share floor plans, court-mix ratios, and the programming calendar that keeps all three communities happy.",
+        takeaways: ["Court-mix ratios that maximize revenue per square foot", "A programming calendar that balances three communities", "How to price one membership across three sports"],
+        speakers: [
+          { name: "Nadia Okafor", title: "Chief Operating Officer", company: "Rally Clubs", email: "nadia@rallyclubs.com", mobile: "+1 954 555 0163" },
+          { name: "Tom Hughes", title: "VP of Facilities", company: "Rally Clubs", email: "tom@rallyclubs.com", mobile: "+1 954 555 0164" }
+        ],
+        submitter: { name: "Nadia Okafor", email: "nadia@rallyclubs.com", mobile: "+1 954 555 0163" },
+        agg: { up: 10, down: 1 }, judges: { "Robyn Duda": [4,5,5], "Marcus Lee": [5,4,5] }
+      },
+      {
+        title: "From Garage Brand to Shelf Space: Scaling a Racquet Startup",
+        type: "Fireside Chat", track: "Brand & Marketing", status: "accepted",
+        description: "How a bootstrapped paddle brand went from Instagram DMs to national retail in two years — pricing, manufacturing, athlete seeding, and the moment they almost ran out of cash.",
+        takeaways: ["A pricing ladder from direct-to-consumer to retail", "How to seed athletes without a big budget", "The cash-flow trap that nearly ended the company"],
+        speakers: [
+          { name: "Tom Beckett", title: "Co-founder & CEO", company: "Sidespin", email: "tom@sidespin.gg", mobile: "+1 305 555 0199" }
+        ],
+        submitter: { name: "Priya Anand", email: "priya@sidespin.gg", mobile: "+1 305 555 0200" },
+        agg: { up: 7, down: 2 }, judges: { "Marcus Lee": [5,4,4], "Priya Nair": [5,5,4] }
+      },
+      {
+        title: "The Pickleball Retention Problem",
+        type: "Workshop", track: "Player Development", status: "needs_review",
+        description: "Acquisition is easy; keeping players past month three is not. A data-driven workshop on the churn cliff, beginner-to-league conversion, and programming that builds habit.",
+        takeaways: ["Where the month-three churn cliff really comes from", "A beginner-to-league conversion funnel that works", "Programming formats that turn drop-ins into regulars"],
+        speakers: [
+          { name: "Grace Lin", title: "Head of Analytics", company: "DinkData", email: "grace@dinkdata.io", mobile: "+1 415 555 0121" }
+        ],
+        submitter: { name: "Grace Lin", email: "grace@dinkdata.io", mobile: "+1 415 555 0121" },
+        agg: { up: 8, down: 1 }, judges: {}
+      },
+      {
+        title: "Membership Models That Actually Retain",
+        type: "Presentation", track: "Business & Strategy", status: "needs_review",
+        description: "Flat monthly, court credits, dynamic tiers — a comparison of membership structures using real revenue and retention data from clubs across four markets.",
+        takeaways: ["Which membership model retains best by market type", "How court credits change member behavior", "A pricing tier structure backed by real data"],
+        speakers: [
+          { name: "Ravi Menon", title: "Principal Consultant", company: "ClubMetrics", email: "ravi@clubmetrics.co", mobile: "+1 312 555 0188" }
+        ],
+        submitter: { name: "Ravi Menon", email: "ravi@clubmetrics.co", mobile: "+1 312 555 0188" },
+        agg: { up: 5, down: 3 }, judges: {}
+      },
+      {
+        title: "AI Line-Calling: Trust, Cost, and the Fan Experience",
+        type: "Panel", track: "Technology & Innovation", status: "needs_review",
+        description: "Automated officiating is arriving fast. What does it cost to install, will players trust it, and how does it change the broadcast? A candid panel with vendors and tournament directors.",
+        takeaways: ["Real install and running costs for automated calling", "How to build player trust in the system", "What automated officiating does to the broadcast"],
+        speakers: [
+          { name: "Sofia Marchetti", title: "Head of Product", company: "Baseline AI", email: "sofia@baseline.ai", mobile: "+1 617 555 0134" },
+          { name: "Greg Novak", title: "Tournament Director", company: "Sunshine Open", email: "greg@sunshineopen.com", mobile: "+1 813 555 0155" }
+        ],
+        submitter: { name: "Sofia Marchetti", email: "sofia@baseline.ai", mobile: "+1 617 555 0134" },
+        agg: { up: 6, down: 3 }, judges: {}
+      },
+      {
+        title: "Dynamic Court Pricing: Yield Management for Facilities",
+        type: "Presentation", track: "Facility & Operations", status: "needs_review",
+        description: "Airlines and hotels have priced by demand for decades. Here's how to bring surge and off-peak pricing to court bookings without alienating your members.",
+        takeaways: ["How to introduce surge pricing without member backlash", "Off-peak incentives that fill dead court time", "The data you need before you change a single price"],
+        speakers: [
+          { name: "Henrik Sorensen", title: "Revenue Consultant", company: "Peak Courts", email: "henrik@peakcourts.com", mobile: "+1 206 555 0176" }
+        ],
+        submitter: { name: "Henrik Sorensen", email: "henrik@peakcourts.com", mobile: "+1 206 555 0176" },
+        agg: { up: 4, down: 1 }, judges: {}
+      },
+      {
+        title: "Building a Media Rights Model for Racquet Sports",
+        type: "Panel", track: "Media & Content", status: "needs_review",
+        description: "Streaming deals, league equity, creator partnerships — what a durable media-rights strategy looks like for a young sport, and who's actually paying for the content.",
+        takeaways: ["How to value media rights for an emerging sport", "Creator partnerships that grow an audience fast", "Who actually pays, and what they pay for"],
+        speakers: [
+          { name: "Aisha Bello", title: "Founder", company: "Courtside Media", email: "aisha@courtside.media", mobile: "+1 646 555 0190" }
+        ],
+        submitter: { name: "Aisha Bello", email: "aisha@courtside.media", mobile: "+1 646 555 0190" },
+        agg: { up: 3, down: 2 }, judges: {}
+      },
+      {
+        title: "Pricing Sponsorships Without Guessing",
+        type: "Meetup", track: "Brand & Marketing", status: "needs_review",
+        description: "A repeatable framework for valuing sponsorship inventory — signage, activations, naming, digital — so you stop leaving money on the table and stop scaring off partners.",
+        takeaways: ["A framework to value every piece of inventory", "How to package assets partners actually want", "Pricing guardrails that protect the relationship"],
+        speakers: [
+          { name: "Jordan Ellis", title: "Sponsorship Strategist", company: "Rally Partners", email: "jordan@rallypartners.co", mobile: "+1 917 555 0148" }
+        ],
+        submitter: { name: "Jordan Ellis", email: "jordan@rallypartners.co", mobile: "+1 917 555 0148" },
+        agg: { up: 2, down: 1 }, judges: {}
+      }
+    ];
+
+    const seedNotes = {
+      seed_1: { "Robyn Duda": "Strong, timely topic. Let's confirm the third panelist has real operator experience.", "Marcus Lee": "Great draw for developers — make sure it stays practical, not a pitch." },
+      seed_2: { "Priya Nair": "Exactly the pipeline conversation we need. Ask for a live certification demo." },
+      seed_3: { "Marcus Lee": "Floor-plan visuals will make or break this one — request them ahead of time." }
+    };
+    S.forEach((s, i) => {
+      const id = 'seed_' + (i + 1);
+      const entry = {
+        id, status: s.status, createdAt: t0 - i * 3600000,
+        title: s.title, type: s.type, track: s.track, description: s.description,
+        takeaways: s.takeaways, speakers: s.speakers, submitter: s.submitter, consent: true
+      };
+      store.set('submission:' + id, JSON.stringify(entry));
+      store.set('votes-agg:' + id, JSON.stringify(s.agg));
+      Object.keys(s.judges || {}).forEach(jn => {
+        const crit = s.judges[jn];
+        const total = crit.reduce((a, b) => a + b, 0) / crit.length;
+        const notes = (seedNotes[id] && seedNotes[id][jn]) || '';
+        store.set('judge-score:' + id + ':' + jn, JSON.stringify({ criteria: crit, total, notes, updatedAt: t0 }));
+      });
+    });
+    // Seed captured community emails (RacquetX marketing list)
+    const firsts = ["ana","ben","carlos","dana","emir","fiona","grace","hiro","ines","jamal","kira","luis","maya","noah","olga","paul","quinn","rosa","sam","tara","uma","viktor","wendy","xin","yara","zane","amir","bella","cody"];
+    const lasts = ["reyes","kim","ortiz","novak","haddad","chen","idris","park","costa","obrien"];
+    firsts.forEach((f, i) => {
+      const email = f + '.' + lasts[i % lasts.length] + '@example.com';
+      store.set('community-email:' + email, JSON.stringify({ email, createdAt: t0 - i * 5400000 }));
+    });
+
+    store.set('phase-override', JSON.stringify({ phase: 'voting_open' }));
+    store.set('kpi-manual', JSON.stringify({ impressions: 12400, conversions: 63 }));
+    store.set('seeded', JSON.stringify({ v: 3 }));
+  }
+
+  const root = document.getElementById('rx-root');
+  let state = {
+    view: 'home',
+    tab: 'vote',
+    route: null,
+    justSubmitted: null,
+    submissions: [],
+    votesAgg: {},
+    myVotes: {},
+    judgeUnlocked: false,
+    judgeName: '',
+    judgeScores: {},
+    adminUnlocked: false,
+    phaseOverride: null,
+    kpiManual: { impressions: 0, conversions: 0 },
+    voterEmail: null,
+    voterLocked: false,
+    confirmLock: false,
+    communityEmails: [],
+    shareNote: null,
+    msg: null
+  };
+
+  function setState(patch) { state = Object.assign({}, state, patch); render(); }
+
+  function loadAll() {
+    const submissions = [];
+    store.keys('submission:').forEach(k => { try { submissions.push(JSON.parse(store.get(k))); } catch (e) {} });
+    submissions.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const votesAgg = {}, myVotes = {};
+    submissions.forEach(s => {
+      const agg = store.get('votes-agg:' + s.id);
+      votesAgg[s.id] = agg ? JSON.parse(agg) : { up: 0, down: 0 };
+      const mine = store.get('myvote:' + s.id);
+      if (mine) myVotes[s.id] = JSON.parse(mine).dir;
+    });
+    const judgeScores = {};
+    submissions.forEach(s => {
+      judgeScores[s.id] = {};
+      store.keys('judge-score:' + s.id + ':').forEach(jk => {
+        const judgeName = jk.split(':').slice(2).join(':');
+        try { judgeScores[s.id][judgeName] = JSON.parse(store.get(jk)); } catch (e) {}
+      });
+    });
+    const overrideRaw = store.get('phase-override');
+    const phaseOverride = overrideRaw ? JSON.parse(overrideRaw).phase : null;
+    const kpiRaw = store.get('kpi-manual');
+    const kpiManual = kpiRaw ? JSON.parse(kpiRaw) : { impressions: 0, conversions: 0 };
+    const communityEmails = store.keys('community-email:').map(k => { try { return JSON.parse(store.get(k)); } catch (e) { return null; } })
+      .filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const veRaw = store.get('voter-email');
+    const voterEmail = veRaw ? JSON.parse(veRaw).email : null;
+    const voterLocked = !!store.get('voter-locked');
+    Object.assign(state, { submissions, votesAgg, myVotes, judgeScores, phaseOverride, kpiManual, communityEmails, voterEmail, voterLocked });
+  }
+
+  function escapeHtml(str) {
+    return (str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function byId(id) { return state.submissions.find(s => s.id === id); }
+
+  function getCurrentPhase() {
+    if (state.phaseOverride) { const p = CONFIG.phases.find(p => p.key === state.phaseOverride); if (p) return p; }
+    const today = todayStr();
+    for (const p of CONFIG.phases) { if ((p.start === null || today >= p.start) && today <= p.end) return p; }
+    return CONFIG.phases[CONFIG.phases.length - 1];
+  }
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function ordinal(n) { const v = n % 100; const s = (v >= 11 && v <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th'); return n + s; }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const parts = String(iso).slice(0, 10).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return String(iso);
+    return MONTHS[parts[1] - 1] + ' ' + ordinal(parts[2]) + ', ' + parts[0];
+  }
+  function fmtTs(ts) { return ts ? fmtDate(new Date(ts).toISOString().slice(0, 10)) : ''; }
+  function fmtRange(startIso, endIso) {
+    if (!startIso) return 'through ' + fmtDate(endIso);
+    const a = startIso.split('-').map(Number), b = endIso.split('-').map(Number);
+    if (a[0] === b[0] && a[1] === b[1]) return MONTHS[a[1] - 1] + ' ' + ordinal(a[2]) + ' to ' + ordinal(b[2]) + ', ' + a[0];
+    if (a[0] === b[0]) return MONTHS[a[1] - 1] + ' ' + ordinal(a[2]) + ' to ' + MONTHS[b[1] - 1] + ' ' + ordinal(b[2]) + ', ' + a[0];
+    return fmtDate(startIso) + ' to ' + fmtDate(endIso);
+  }
+  function phaseDateLabel(p) { return fmtRange(p.start, p.end); }
+  function phaseStart(key) { return fmtDate(CONFIG.phases.find(p => p.key === key).start); }
+  function phaseEnd(key) { return fmtDate(CONFIG.phases.find(p => p.key === key).end); }
+  var STATUS_LABELS = { needs_review: 'Needs review', accepted: 'Accepted', rejected: 'Rejected' };
+  function statusLabel(st) { return STATUS_LABELS[st] || st; }
+  function vUp(agg) { return (agg && agg.up) || 0; }
+  function vTotal(agg) { return vUp(agg); }
+  function votesUsed() { return Object.keys(state.myVotes).length; }
+  function votesLeft() { return Math.max(0, CONFIG.votesPerEmail - votesUsed()); }
+  function judgeAvgForSub(id) {
+    const scores = state.judgeScores[id] || {}; const names = Object.keys(scores);
+    if (!names.length) return null;
+    let total = 0; names.forEach(n => { total += scores[n].total || 0; });
+    return total / names.length;
+  }
+  function judgeProgress() {
+    const scoreable = state.submissions.filter(s => s.status !== 'rejected');
+    const total = scoreable.length;
+    const map = {};
+    CONFIG.judges.forEach(n => { map[n] = { scored: 0, last: 0, roster: true }; });
+    scoreable.forEach(s => {
+      const scores = state.judgeScores[s.id] || {};
+      Object.keys(scores).forEach(name => {
+        if (!map[name]) map[name] = { scored: 0, last: 0, roster: false };
+        map[name].scored += 1;
+        map[name].last = Math.max(map[name].last, scores[name].updatedAt || 0);
+      });
+    });
+    const judges = Object.keys(map).map(name => {
+      const j = map[name];
+      const status = total === 0 ? 'submitted' : (j.scored >= total ? 'accepted' : (j.scored > 0 ? 'waitlist' : 'submitted'));
+      const label = total === 0 ? 'No sessions' : (j.scored >= total ? 'Complete' : (j.scored > 0 ? 'In progress' : 'Not started'));
+      return { name, scored: j.scored, last: j.last, roster: j.roster, status, label };
+    }).sort((a, b) => b.scored - a.scored || a.name.localeCompare(b.name));
+    const complete = judges.filter(j => total > 0 && j.scored >= total).length;
+    return { total, judges, complete };
+  }
+
+  function initialsAvatar(name) {
+    const parts = (name || '?').trim().split(/\s+/);
+    const initials = escapeHtml(((parts[0] || '')[0] || '') + ((parts[1] || '')[0] || '')).toUpperCase();
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88'><rect width='88' height='88' fill='#1F4D48'/><text x='50%' y='50%' dy='.35em' font-family='Georgia, serif' font-size='34' fill='#FFFAF2' text-anchor='middle'>" + initials + "</text></svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+  function speakerAvatar(sp) { return sp.headshot || initialsAvatar(sp.name); }
+
+  function shareUrl(id) {
+    return location.origin + location.pathname + location.search + '#/s/' + encodeURIComponent(id);
+  }
+
+  // ---------------- Actions ----------------
+  function submitEntry(entry) {
+    const id = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const full = Object.assign({ id, status: 'needs_review', createdAt: Date.now() }, entry);
+    store.set('submission:' + id, JSON.stringify(full));
+    store.set('votes-agg:' + id, JSON.stringify({ up: 0 }));
+    loadAll();
+    state.justSubmitted = id;
+    location.hash = '#/s/' + encodeURIComponent(id);
+    setState({ route: { name: 'session', id }, msg: null, shareNote: null });
+  }
+
+  function emailish(v) {
+    v = (v || '').trim();
+    if (v.length > 254 || /\s/.test(v)) return false;
+    if (/\.\./.test(v) || /^\.|\.$/.test(v)) return false;
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v);
+  }
+
+  function captureEmail(email) {
+    email = (email || '').trim().toLowerCase();
+    if (!emailish(email)) { setState({ msg: { type: 'err', text: 'Please enter a valid email address, e.g. name@email.com.' } }); return false; }
+    store.set('voter-email', JSON.stringify({ email }));
+    if (!store.get('community-email:' + email)) store.set('community-email:' + email, JSON.stringify({ email, createdAt: Date.now() }));
+    loadAll();
+    setState({ voterEmail: email, confirmLock: false, msg: null });
+    return true;
+  }
+  function changeEmail() {
+    store.del('voter-email');
+    store.del('voter-locked');
+    setState({ voterEmail: null, voterLocked: false, confirmLock: false, msg: null });
+  }
+  function submitVotes() {
+    if (votesUsed() < 1) { setState({ msg: { type: 'err', text: 'Cast at least one vote before submitting.' } }); return; }
+    store.set('voter-locked', JSON.stringify({ locked: true, at: Date.now() }));
+    setState({ voterLocked: true, confirmLock: false, msg: { type: 'ok', text: 'Your votes are locked in. Thanks for helping shape the program!' } });
+  }
+
+  function toggleVote(id) {
+    if (!state.voterEmail) { setState({ msg: { type: 'err', text: 'Add your email above to start voting.' } }); return; }
+    if (state.voterLocked) { setState({ msg: { type: 'err', text: 'Your votes are locked in and can no longer be changed.' } }); return; }
+    const voted = !!state.myVotes[id];
+    const aggRaw = store.get('votes-agg:' + id);
+    let agg = aggRaw ? JSON.parse(aggRaw) : { up: 0 };
+    const myVotes = Object.assign({}, state.myVotes);
+    if (voted) {
+      agg.up = Math.max(0, (agg.up || 0) - 1);
+      delete myVotes[id]; store.del('myvote:' + id);
+    } else {
+      if (votesUsed() >= CONFIG.votesPerEmail) {
+        setState({ msg: { type: 'err', text: "You've used all " + CONFIG.votesPerEmail + " of your votes for the " + CONFIG.voteCycle + " program. Remove one to back a different session." } });
+        return;
+      }
+      agg.up = (agg.up || 0) + 1;
+      myVotes[id] = 'up'; store.set('myvote:' + id, JSON.stringify({ dir: 'up' }));
+    }
+    store.set('votes-agg:' + id, JSON.stringify(agg));
+    setState({ votesAgg: Object.assign({}, state.votesAgg, { [id]: agg }), myVotes, msg: null });
+  }
+
+  function submitJudgeScore(id, criteriaScores, notes) {
+    const total = criteriaScores.reduce((a, b) => a + b, 0) / criteriaScores.length;
+    const payload = { criteria: criteriaScores, total, notes, updatedAt: Date.now() };
+    store.set('judge-score:' + id + ':' + state.judgeName, JSON.stringify(payload));
+    const judgeScores = Object.assign({}, state.judgeScores);
+    judgeScores[id] = Object.assign({}, judgeScores[id], { [state.judgeName]: payload });
+    setState({ judgeScores, msg: { type: 'ok', text: 'Score saved for "' + (byId(id) || {}).title + '".' } });
+  }
+
+  function setStatus(id, status) {
+    const sub = byId(id); if (!sub) return;
+    const updated = Object.assign({}, sub, { status });
+    store.set('submission:' + id, JSON.stringify(updated));
+    setState({ submissions: state.submissions.map(s => s.id === id ? updated : s) });
+  }
+
+  function setPhase(key) {
+    store.set('phase-override', JSON.stringify({ phase: key || null }));
+    setState({ phaseOverride: key || null, msg: null });
+  }
+  function resetDemo() {
+    store.clear(); seed(); loadAll();
+    location.hash = '';
+    setState({ tab: 'vote', route: null, justSubmitted: null, judgeUnlocked: false, adminUnlocked: false, judgeName: '', msg: null });
+  }
+
+  // ---------------- Shared renderers ----------------
+  var THUMB_SVG = "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M2 9.5h3.5V21H2zM21.7 10.4c0-1-.8-1.8-1.8-1.8h-5.3l.8-4.2c.1-.5-.1-1-.4-1.4l-.7-.7-5.7 6.1c-.3.4-.5.8-.5 1.3v7.9c0 1 .8 1.9 1.8 1.9h8.1c.7 0 1.4-.5 1.6-1.2l2.3-6c.1-.2.1-.4.1-.6z'/></svg>";
+  function renderThumbs(id, voted, agg, locked) {
+    const up = vUp(agg);
+    const dis = locked ? ' disabled' : '';
+    return `<div class="rx-thumbs" data-id="${id}">
+      <button type="button" class="rx-thumb up ${voted ? 'active' : ''}" data-dir="up"${dis} aria-pressed="${!!voted}" aria-label="${voted ? 'Remove your vote' : 'Vote for this session'}">${THUMB_SVG}<span>${voted ? 'Voted' : 'Vote'}</span><span class="rx-thumb-n">${up}</span></button>
+    </div>`;
+  }
+  function renderSpeakerChips(speakers) {
+    return '<div class="rx-speakers-grid">' + (speakers || []).map(sp => `
+      <div class="rx-speaker-chip">
+        <img class="rx-avatar" src="${speakerAvatar(sp)}" alt="${escapeHtml(sp.name)}">
+        <div>
+          <div class="rx-speaker-name">${escapeHtml(sp.name)}</div>
+          <div class="rx-speaker-role">${escapeHtml(sp.title)}${sp.company ? ', ' + escapeHtml(sp.company) : ''}</div>
+        </div>
+      </div>`).join('') + '</div>';
+  }
+  // ---------------- Public / share page ----------------
+  function renderSessionPage(id) {
+    const s = byId(id);
+    if (!s) {
+      return `<div class="rx-pub-bar"><div class="rx-pub-bar-inner"><span class="rx-pub-brand">RacquetX &middot; CourtCall</span><a class="rx-pub-back" href="#" data-home>&larr; Back</a></div></div>
+        <div class="rx-pub-wrap"><div class="rx-empty"><div class="rx-empty-title">Session not found</div>This link may be out of date.</div></div>`;
+    }
+    const phase = getCurrentPhase();
+    const agg = state.votesAgg[id] || { up: 0, down: 0 };
+    const myDir = state.myVotes[id];
+    const votingOpen = phase.key === 'voting_open';
+    const url = shareUrl(id);
+    const shareText = 'Vote for "' + s.title + '" at RacquetX — help pick the sessions for the festival, April 9th to 11th, 2027 in Fort Lauderdale.';
+    const eu = encodeURIComponent(url), et = encodeURIComponent(shareText);
+    const success = state.justSubmitted === id;
+
+    return `
+      <div class="rx-pub-bar">
+        <div class="rx-pub-bar-inner">
+          <span class="rx-pub-brand">RacquetX &middot; CourtCall</span>
+          <a class="rx-pub-back" href="#" data-home>&larr; All sessions</a>
+        </div>
+      </div>
+      <div class="rx-pub-wrap">
+        ${success ? `<div class="rx-msg ok">Your session is in! Share the link below to rally community votes before voting opens.</div>` : ''}
+
+        <div class="rx-share">
+          <h3>${success ? 'Promote your session' : 'Back this session'}</h3>
+          <p>${votingOpen ? 'Community voting is open now.' : 'Community voting opens ' + phaseStart('voting_open') + '.'} Share this link so your network can vote.</p>
+          <div class="rx-share-url">
+            <input type="text" id="rx-share-input" value="${escapeHtml(url)}" readonly>
+            <button class="rx-btn rx-btn-accent rx-btn-sm" id="rx-copy-btn">Copy</button>
+          </div>
+          <div class="rx-share-btns">
+            <button class="rx-share-btn" id="rx-native-share">Share&hellip;</button>
+            <button class="rx-share-btn" id="rx-instagram-share">Instagram</button>
+            <a class="rx-share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${et}&url=${eu}">X / Twitter</a>
+            <a class="rx-share-btn" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${eu}">LinkedIn</a>
+            <a class="rx-share-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${eu}">Facebook</a>
+            <a class="rx-share-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${et}%20${eu}">WhatsApp</a>
+            <a class="rx-share-btn" href="mailto:?subject=${encodeURIComponent('Vote for my RacquetX session')}&body=${et}%20${eu}">Email</a>
+            <a class="rx-share-btn" href="sms:?&body=${et}%20${eu}">Text</a>
+          </div>
+          ${state.shareNote ? '<p class="rx-copied" style="display:block;margin:12px 0 0;">' + escapeHtml(state.shareNote) + '</p>' : ''}
+        </div>
+
+        <div class="rx-tags">
+          <span class="rx-tag">${escapeHtml(s.type)}</span>
+          ${s.track ? `<span class="rx-tag butter">${escapeHtml(s.track)}</span>` : ''}
+        </div>
+        <h1 class="rx-pub-hero-title">${escapeHtml(s.title)}</h1>
+
+        <div class="rx-card">
+          <div class="rx-sub-top" style="margin-bottom:12px;">
+            <div class="rx-mini-label" style="margin:0;">Session</div>
+            <div class="rx-score-box"><div class="rx-score-num">${vUp(agg)}</div><div class="rx-score-label">vote${vUp(agg) === 1 ? '' : 's'}</div></div>
+          </div>
+          <p class="rx-desc">${escapeHtml(s.description)}</p>
+          <div class="rx-mini-label">What you'll take away</div>
+          <ul class="rx-takeaways">${(s.takeaways || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          <div class="rx-mini-label">Speakers</div>
+          ${renderSpeakerChips(s.speakers)}
+          <div class="rx-mini-label">Your vote</div>
+          ${!votingOpen
+            ? `<p class="rx-presenter">Voting opens ${phaseStart('voting_open')}. Save the link and come back.</p>`
+            : (state.voterEmail
+                ? (state.voterLocked
+                    ? renderThumbs(id, myDir, agg, true) + `<p class="rx-presenter" style="margin-top:8px;">Your votes are locked in — thanks for voting.</p>`
+                    : renderThumbs(id, myDir, agg, votesLeft() <= 0 && !myDir) + `<p class="rx-presenter" style="margin-top:8px;">Voting as ${escapeHtml(state.voterEmail)} &middot; ${votesLeft()} of ${CONFIG.votesPerEmail} votes left. Head to the Vote tab to submit and lock your picks.</p>`)
+                : `<div class="rx-emailgate" style="margin:0;">
+                    <form id="rx-email-form" class="rx-email-row">
+                      <input type="email" id="rx-email-input" placeholder="you@email.com" required>
+                      <button type="submit" class="rx-btn rx-btn-sm">Vote</button>
+                    </form>
+                    <p class="rx-email-note">Enter your email to cast a vote. You get ${CONFIG.votesPerEmail} votes for the ${CONFIG.voteCycle} program, and you'll receive RacquetX updates.</p>
+                  </div>`)}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------------- Main app renderers ----------------
+  function renderDemoBar() {
+    const cur = getCurrentPhase();
+    return `
+      <div class="rx-demo"><div class="rx-demo-inner">
+        <span class="rx-demo-tag">Prototype</span>
+        <span class="rx-demo-label">Jump phase:</span>
+        <div class="rx-demo-jumps">
+          ${CONFIG.phases.map(p => `<button class="rx-demo-jump ${cur.key === p.key ? 'active' : ''}" data-phase="${p.key}">${p.label}</button>`).join('')}
+        </div>
+        <button class="rx-demo-reset" data-reset="1">Reset demo data</button>
+      </div></div>`;
+  }
+  function renderHeader() {
+    const tabs = [['submit', 'Submit'], ['vote', 'Vote'], ['leaderboard', 'Leaderboard'], ['judge', 'Judge'], ['admin', 'Admin']];
+    return `
+      ${renderDemoBar()}
+      <div class="rx-header"><div class="rx-header-inner">
+        <button class="rx-home-link" data-gohome>&lsaquo; racquetx home</button>
+        <p class="rx-eyebrow">RacquetX &middot; Session Selection</p>
+        <h1 class="rx-title" data-gohome style="cursor:pointer;">CourtCall</h1>
+        <p class="rx-subtitle">Serve up a session, rally your community behind the ones you want to see, and let the judges call match point, for the festival in Fort Lauderdale, April 9th to 11th, 2027.</p>
+        <div class="rx-tabs">
+          ${tabs.map(([key, label]) => `<button class="rx-tab ${state.tab === key ? 'active' : ''}" data-tab="${key}">${label}</button>`).join('')}
+        </div>
+      </div></div>
+      <div style="height:16px"></div>
+      ${renderPhaseBar()}
+      <div style="height:14px"></div>`;
+  }
+  function renderPhaseBar() {
+    const p = getCurrentPhase();
+    return `<div class="rx-phase-bar"><span class="rx-phase-pill">${p.label}</span><span class="rx-phase-dates">${phaseDateLabel(p)}</span></div>`;
+  }
+  function renderMsg() { return state.msg ? `<div class="rx-msg ${state.msg.type}">${escapeHtml(state.msg.text)}</div>` : ''; }
+
+  function counterLabel(text, name, max, val) {
+    const len = (val || '').length;
+    return `<label class="rx-first-none">${text}<span class="rx-count" data-count-for="${name}" data-max="${max}">${len} / ${max}</span></label>`;
+  }
+
+  function speakerRowHtml(idx, canRemove) {
+    return `
+    <div class="rx-speaker-row" data-speaker>
+      <div class="rx-speaker-head">
+        <span class="rx-speaker-n">Speaker ${idx + 1}</span>
+        ${canRemove ? '<button type="button" class="rx-link-btn" data-remove-speaker>Remove</button>' : ''}
+      </div>
+      <div class="rx-row">
+        <div><label>Full name *</label><input type="text" data-f="name" maxlength="80"></div>
+        <div><label>Job title *</label><input type="text" data-f="title" maxlength="90"></div>
+      </div>
+      <div class="rx-row">
+        <div><label>Company *</label><input type="text" data-f="company" maxlength="90"></div>
+        <div><label>Email *</label><input type="email" data-f="email" maxlength="120"></div>
+      </div>
+      <div class="rx-row">
+        <div><label>Mobile *</label><input type="text" data-f="mobile" maxlength="30" placeholder="+1 555 000 0000"></div>
+        <div>
+          <label>Headshot *</label>
+          <div class="rx-headshot-field">
+            <div class="rx-headshot-preview" data-headshot=""><span>Required</span></div>
+            <label class="rx-btn rx-btn-ghost rx-btn-sm rx-upload-label">Upload<input type="file" accept="image/*" class="rx-headshot-input" hidden></label>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderSubmitTab() {
+    const phase = getCurrentPhase();
+    if (phase.key === 'before_open')
+      return `<div class="rx-locked"><div class="rx-locked-title">Submissions haven't opened yet</div>CourtCall opens for submissions on ${phaseStart('submissions_open')}. Check back then.</div>`;
+    if (phase.key !== 'submissions_open')
+      return `<div class="rx-locked"><div class="rx-locked-title">Submissions are closed</div>The window was ${phaseDateLabel(CONFIG.phases.find(p => p.key === 'submissions_open'))}. Head to Vote or Leaderboard to see what's in.</div>`;
+    const L = CONFIG.limits;
+    return `
+      <h2 class="rx-section-title">Submit a session</h2>
+      <p class="rx-section-sub">Build a complete proposal &mdash; a sharp title, a clear description, three concrete takeaways, and full details plus a headshot for every speaker. Fields marked * are required. Headshots may be used on the RacquetX website and event marketing if your session is selected.</p>
+      ${renderMsg()}
+      <div class="rx-card">
+        <form id="rx-submit-form" novalidate>
+          ${counterLabel('Session title *', 'title', L.title, '')}
+          <input type="text" data-f="title" maxlength="${L.title}" placeholder="e.g. Pricing Sponsorships Without Guessing">
+
+          <div class="rx-row">
+            <div>
+              <label>Session type *</label>
+              <select data-f="type">${CONFIG.sessionTypes.map(t => `<option value="${t}">${t}</option>`).join('')}</select>
+            </div>
+            <div>
+              <label>Track (optional)</label>
+              <select data-f="track"><option value="">&mdash; Select a track &mdash;</option>${CONFIG.tracks.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+            </div>
+          </div>
+
+          ${counterLabel('Description *', 'description', L.description, '')}
+          <textarea data-f="description" maxlength="${L.description}" placeholder="What is this session about, and what will attendees walk away knowing how to do?"></textarea>
+
+          <label>Three key takeaways *</label>
+          ${counterLabel('Takeaway 1', 't0', L.takeaway, '')}
+          <input type="text" data-f="t0" maxlength="${L.takeaway}" placeholder="Attendees will leave knowing how to&hellip;">
+          ${counterLabel('Takeaway 2', 't1', L.takeaway, '')}
+          <input type="text" data-f="t1" maxlength="${L.takeaway}">
+          ${counterLabel('Takeaway 3', 't2', L.takeaway, '')}
+          <input type="text" data-f="t2" maxlength="${L.takeaway}">
+
+          <label style="margin-top:22px;">Speakers *</label>
+          <div id="rx-speakers">${speakerRowHtml(0, false)}</div>
+          <button type="button" class="rx-btn rx-btn-ghost rx-btn-sm" id="rx-add-speaker">+ Add another speaker</button>
+
+          <label style="margin-top:22px;">Submitter (main contact) *</label>
+          <div class="rx-row">
+            <div><input type="text" data-f="sub_name" maxlength="80" placeholder="Your name"></div>
+            <div><input type="email" data-f="sub_email" maxlength="120" placeholder="Your email"></div>
+          </div>
+          <div class="rx-row" style="margin-top:12px;">
+            <div><input type="text" data-f="sub_mobile" maxlength="30" placeholder="Your mobile"></div>
+            <div></div>
+          </div>
+
+          <div class="rx-consent">
+            <input type="checkbox" id="rx-consent" data-f="consent">
+            <span class="rx-consent-text">I confirm every speaker has agreed to take part, and that RacquetX may use their names, titles, companies, and headshot on the event website and marketing if this session is selected for RacquetX held April 9th to 11th, 2027.</span>
+          </div>
+
+          <div style="margin-top:20px;">
+            <button type="submit" class="rx-btn">Submit session</button>
+          </div>
+        </form>
+      </div>`;
+  }
+
+  function renderVoteTab() {
+    const phase = getCurrentPhase();
+    const votingWindow = CONFIG.phases.find(p => p.key === 'voting_open');
+    if (phase.key !== 'voting_open') {
+      const notYet = ['before_open', 'submissions_open', 'evaluator_review'].includes(phase.key);
+      return `<div class="rx-locked"><div class="rx-locked-title">${notYet ? 'Voting opens soon' : 'Voting has closed'}</div>Community voting runs ${phaseDateLabel(votingWindow)}. ${notYet ? 'Check back then.' : 'Check the Leaderboard for final results.'}</div>`;
+    }
+    const open = state.submissions.filter(s => s.status !== 'rejected');
+    if (!open.length) return `<div class="rx-empty"><div class="rx-empty-title">Nothing to vote on yet</div>Once sessions come in, they'll show up here.</div>`;
+
+    if (!state.voterEmail) {
+      return `
+        <h2 class="rx-section-title">Vote for the ${CONFIG.voteCycle} program</h2>
+        <p class="rx-section-sub">Enter your email to start voting. Each person gets ${CONFIG.votesPerEmail} thumbs-up votes to back the sessions they most want to see. No account, no password.</p>
+        ${renderMsg()}
+        <div class="rx-card rx-emailgate">
+          <form id="rx-email-form" class="rx-email-row">
+            <input type="email" id="rx-email-input" placeholder="you@email.com" required>
+            <button type="submit" class="rx-btn">Start voting</button>
+          </form>
+          <p class="rx-email-note">By entering your email you'll join the RacquetX mailing list for festival news and updates. You can unsubscribe anytime.</p>
+        </div>`;
+    }
+
+    const used = votesUsed();
+    const left = votesLeft();
+    const budgetLocked = left <= 0;
+    let pips = '';
+    for (let i = 0; i < CONFIG.votesPerEmail; i++) pips += `<span class="rx-pip ${i < used ? 'on' : ''}"></span>`;
+
+    return `
+      <h2 class="rx-section-title">Cast your votes</h2>
+      <p class="rx-section-sub">Give a thumbs up to the sessions you most want on the program. Tap a vote again to remove it while you decide. When you're happy, submit your votes to lock them in &mdash; they can't be changed after that.</p>
+      <div class="rx-budget">
+        <span>Voting as <b>${escapeHtml(state.voterEmail)}</b></span>
+        <span class="rx-pips">${pips}</span>
+        ${state.voterLocked
+          ? `<span><b>${used}</b> vote${used === 1 ? '' : 's'} locked in</span><span class="rx-budget-spacer"></span><span class="rx-locktag">Locked</span>`
+          : `<span><b>${left}</b> of ${CONFIG.votesPerEmail} votes left</span><span class="rx-budget-spacer"></span>` + (state.confirmLock
+              ? `<span style="font-size:12.5px;">Lock in ${used} vote${used === 1 ? '' : 's'}? You can't change them after.</span> <button class="rx-btn rx-btn-sm" data-confirm-lock>Yes, submit</button> <button class="rx-link-plain" data-cancel-lock>Cancel</button>`
+              : `<button class="rx-btn rx-btn-sm" data-submit-votes ${used < 1 ? 'disabled' : ''}>Submit my votes</button> <button class="rx-link-plain" data-change-email>Change email</button>`)}
+      </div>
+      ${renderMsg()}
+      ${open.map(s => {
+        const agg = state.votesAgg[s.id] || { up: 0 };
+        const myDir = state.myVotes[s.id];
+        const locked = state.voterLocked || (budgetLocked && !myDir);
+        return `
+        <div class="rx-card">
+          <div class="rx-sub-top">
+            <div>
+              <p class="rx-sub-title">${escapeHtml(s.title)}</p>
+              <div class="rx-tags"><span class="rx-tag">${escapeHtml(s.type)}</span>${s.track ? `<span class="rx-tag butter">${escapeHtml(s.track)}</span>` : ''}</div>
+            </div>
+            <div class="rx-score-box"><div class="rx-score-num">${vUp(agg)}</div><div class="rx-score-label">vote${vUp(agg) === 1 ? '' : 's'}</div></div>
+          </div>
+          <p class="rx-desc">${escapeHtml(s.description)}</p>
+          <div class="rx-mini-label">Speakers</div>
+          ${renderSpeakerChips(s.speakers)}
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:14px;">
+            <div>
+              ${renderThumbs(s.id, myDir, agg, locked)}
+              ${state.voterLocked ? '' : (locked ? '<p class="rx-presenter" style="margin-top:6px;">No votes left — remove one to back this instead.</p>' : '')}
+            </div>
+            <a class="rx-btn rx-btn-ghost rx-btn-sm" href="#/s/${encodeURIComponent(s.id)}">View &amp; share</a>
+          </div>
+        </div>`;
+      }).join('')}`;
+  }
+
+  function renderLeaderboardTab() {
+    const ranked = state.submissions
+      .filter(s => s.status !== 'rejected' && vUp(state.votesAgg[s.id]) >= CONFIG.minVotesForLeaderboard)
+      .map(s => ({ s, up: vUp(state.votesAgg[s.id]), j: judgeAvgForSub(s.id) }))
+      .sort((x, y) => y.up - x.up)
+      .slice(0, 5);
+    if (!ranked.length) return `<div class="rx-empty"><div class="rx-empty-title">No votes yet</div>Once sessions get community votes, the leaderboard fills in here.</div>`;
+    return `
+      <h2 class="rx-section-title">Leaderboard</h2>
+      <p class="rx-section-sub">The top 5 sessions by community votes. Judge score shown where available.</p>
+      <div class="rx-card">
+        ${ranked.map((r, i) => {
+          const agg = state.votesAgg[r.s.id] || { up: 0 };
+          return `
+          <div class="rx-lb-row">
+            <div class="rx-lb-seed">${i + 1}</div>
+            <div class="rx-lb-body">
+              <div class="rx-lb-title">${escapeHtml(r.s.title)}</div>
+              <div class="rx-lb-meta">${escapeHtml(r.s.type)}${r.s.track ? ' &middot; ' + escapeHtml(r.s.track) : ''}${r.j !== null ? ' &middot; judge avg ' + r.j.toFixed(1) : ''}</div>
+            </div>
+            <div class="rx-score-box" style="min-width:52px;"><div class="rx-score-num">${vUp(agg)}</div><div class="rx-score-label">vote${vUp(agg) === 1 ? '' : 's'}</div></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function renderGate(kind) {
+    const code = kind === 'judge' ? CONFIG.judgePasscode : CONFIG.adminPasscode;
+    return `
+      <div class="rx-gate">
+        <h2 class="rx-section-title">${kind === 'judge' ? 'Judge access' : 'Admin access'}</h2>
+        <p class="rx-section-sub" style="margin-left:auto;margin-right:auto;">Enter the passcode you were given to continue.</p>
+        ${renderMsg()}
+        <form id="rx-gate-form" data-kind="${kind}">
+          ${kind === 'judge' ? '<label>Your name</label><input type="text" name="judgeName" required style="margin-bottom:10px;">' : ''}
+          <label>Passcode</label>
+          <input type="text" name="passcode" required>
+          <div style="margin-top:16px;"><button class="rx-btn" type="submit">Enter</button></div>
+        </form>
+        <div class="rx-gate-hint">Prototype ${kind} passcode: <b>${code}</b></div>
+      </div>`;
+  }
+
+  function renderJudgeNotes(id) {
+    const scores = state.judgeScores[id] || {};
+    const names = Object.keys(scores).filter(n => (scores[n].notes || '').trim());
+    if (!names.length) return '';
+    return `
+      <div class="rx-mini-label">Judge notes (all judges)</div>
+      <div class="rx-notes">
+        ${names.map(n => `<div class="rx-note"><span class="rx-note-who">${escapeHtml(n)}</span><span class="rx-note-text">${escapeHtml(scores[n].notes)}</span></div>`).join('')}
+      </div>`;
+  }
+
+  function renderJudgeTab() {
+    if (!state.judgeUnlocked) return renderGate('judge');
+    const phase = getCurrentPhase();
+    if (['before_open', 'submissions_open'].includes(phase.key))
+      return `<div class="rx-locked"><div class="rx-locked-title">Nothing to review yet</div>Judging opens once submissions close on ${phaseEnd('submissions_open')}.</div>`;
+    const scoreable = state.submissions.filter(s => s.status !== 'rejected');
+    if (!scoreable.length) return `<div class="rx-empty"><div class="rx-empty-title">Nothing to score yet</div>Sessions will appear here once submitted.</div>`;
+    return `
+      <div class="rx-toolbar"><h2 class="rx-section-title" style="margin:0;">Judging &middot; ${escapeHtml(state.judgeName)}</h2></div>
+      <p class="rx-section-sub">Score each criterion 1&ndash;5. All three are required. Each judge's score is recorded separately; notes are visible to the whole panel and to admins.</p>
+      ${renderMsg()}
+      ${scoreable.map(s => {
+        const mine = (state.judgeScores[s.id] || {})[state.judgeName];
+        return `
+        <div class="rx-card">
+          <div class="rx-sub-top">
+            <div>
+              <p class="rx-sub-title">${escapeHtml(s.title)}</p>
+              <div class="rx-tags"><span class="rx-tag">${escapeHtml(s.type)}</span>${s.track ? `<span class="rx-tag butter">${escapeHtml(s.track)}</span>` : ''}</div>
+            </div>
+            ${mine ? `<div class="rx-score-box"><div class="rx-score-num">${mine.total.toFixed(1)}</div><div class="rx-score-label">your score</div></div>` : ''}
+          </div>
+          <p class="rx-desc">${escapeHtml(s.description)}</p>
+          <div class="rx-mini-label">Takeaways</div>
+          <ul class="rx-takeaways">${(s.takeaways || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          <div class="rx-mini-label">Speakers</div>
+          ${renderSpeakerChips(s.speakers)}
+          ${renderJudgeNotes(s.id)}
+          <form class="rx-judge-form" data-id="${s.id}" style="margin-top:14px;">
+            ${CONFIG.judgeCriteria.map((c, ci) => `
+              <div class="rx-criteria-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;">
+                <div style="font-size:13px;flex:1;">${c}</div>
+                <input style="width:60px !important;text-align:center;" type="text" inputmode="numeric" data-c="${ci}" maxlength="1" value="${mine ? mine.criteria[ci] : ''}" placeholder="1-5">
+              </div>`).join('')}
+            <label>Notes (optional)</label>
+            <textarea data-notes style="min-height:52px;">${mine ? escapeHtml(mine.notes || '') : ''}</textarea>
+            <div style="margin-top:12px;"><button type="submit" class="rx-btn">Save score</button></div>
+          </form>
+        </div>`;
+      }).join('')}`;
+  }
+
+  function renderJudgeProgress() {
+    const { total, judges, complete } = judgeProgress();
+    return `
+      <div class="rx-card">
+        <label class="rx-first">Judging progress &middot; ${complete}/${judges.length} judges complete${total ? ' (' + total + ' sessions to score)' : ''}</label>
+        ${judges.map(j => {
+          const pct = total ? Math.round((j.scored / total) * 100) : 0;
+          return `
+          <div class="rx-jp-row">
+            <div class="rx-jp-id">
+              <div class="rx-jp-name">${escapeHtml(j.name)}${j.roster ? '' : ' <span class="rx-jp-adhoc">guest</span>'}</div>
+              <div class="rx-jp-sub">${j.last ? 'last scored ' + fmtTs(j.last) : 'no scores yet'}</div>
+            </div>
+            <div class="rx-jp-bar"><div class="rx-jp-fill" style="width:${pct}%;"></div></div>
+            <div class="rx-jp-count">${j.scored}/${total}</div>
+            <span class="rx-status-pill rx-status-${j.status}">${j.label}</span>
+          </div>`;
+        }).join('')}
+        <p style="font-size:12px;color:var(--muted);margin-top:12px;">Roster is set in config; anyone who scores with a name outside it shows as a guest. Rejected sessions aren't counted.</p>
+      </div>`;
+  }
+
+  function renderCommunityEmails() {
+    const list = state.communityEmails;
+    return `
+      <div class="rx-card">
+        <label class="rx-first">Community mailing list &middot; ${list.length} email${list.length === 1 ? '' : 's'}</label>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Everyone who voted opted in to RacquetX updates. Newest first.</p>
+        <div class="rx-emails-list">
+          ${list.length ? list.map(e => `<div class="rx-email-item"><span>${escapeHtml(e.email)}</span><span class="rx-email-date">${fmtTs(e.createdAt)}</span></div>`).join('')
+            : '<div class="rx-email-item"><span>No emails captured yet.</span><span></span></div>'}
+        </div>
+        <div class="rx-btn-group">
+          <button type="button" class="rx-btn rx-btn-sm rx-btn-ghost" id="rx-copy-emails">Copy all emails</button>
+          <button type="button" class="rx-btn rx-btn-sm rx-btn-ghost" id="rx-export-emails">Download CSV</button>
+        </div>
+      </div>`;
+  }
+
+  function renderAdminTab() {
+    if (!state.adminUnlocked) return renderGate('admin');
+    if (!state.submissions.length) return `<div class="rx-empty"><div class="rx-empty-title">No submissions yet</div>They'll show up here as they come in.</div>`;
+    const statuses = ['needs_review', 'accepted', 'rejected'];
+    const totalVotes = Object.values(state.votesAgg).reduce((a, agg) => a + vTotal(agg), 0);
+    const emailCount = state.communityEmails.length;
+    const currentPhase = getCurrentPhase();
+    return `
+      <div class="rx-toolbar"><h2 class="rx-section-title" style="margin:0;">Admin &middot; ${state.submissions.length} submissions</h2></div>
+      ${renderMsg()}
+      <div class="rx-kpi-grid">
+        <div class="rx-kpi-card"><div class="rx-kpi-num">${state.submissions.length}</div><div class="rx-kpi-target">of ${CONFIG.kpiTargets.proposals} proposal target</div></div>
+        <div class="rx-kpi-card"><div class="rx-kpi-num">${totalVotes}</div><div class="rx-kpi-target">of ${CONFIG.kpiTargets.votes} vote target</div></div>
+        <div class="rx-kpi-card"><div class="rx-kpi-num">${emailCount.toLocaleString()}</div><div class="rx-kpi-target">community emails captured</div></div>
+      </div>
+      ${renderCommunityEmails()}
+      <div class="rx-card">
+        <label class="rx-first">Phase (auto by date: currently ${currentPhase.label})</label>
+        <select id="rx-phase-override">
+          <option value="">Auto (use today's date)</option>
+          ${CONFIG.phases.map(p => `<option value="${p.key}" ${state.phaseOverride === p.key ? 'selected' : ''}>${p.label}</option>`).join('')}
+        </select>
+        <p style="font-size:12px;color:var(--muted);margin-top:6px;">Override only if the real-world schedule slips. Set back to Auto when dates are back on track.</p>
+      </div>
+      ${renderJudgeProgress()}
+      <div class="rx-card">
+        ${state.submissions.map(s => {
+          const agg = state.votesAgg[s.id] || { up: 0 };
+          const j = judgeAvgForSub(s.id);
+          const notes = renderJudgeNotes(s.id);
+          return `
+          <div class="rx-admin-item">
+            <div class="rx-admin-row">
+              <div style="flex:1;min-width:180px;">
+                <div class="rx-lb-title">${escapeHtml(s.title)}</div>
+                <div class="rx-lb-meta">${escapeHtml((s.submitter || {}).name || '')} &middot; ${escapeHtml(s.type)} &middot; ${(s.speakers || []).length} speaker${(s.speakers || []).length === 1 ? '' : 's'} &middot; ${vUp(agg)} vote${vUp(agg) === 1 ? '' : 's'}${j !== null ? ' &middot; judge avg ' + j.toFixed(1) : ''}</div>
+              </div>
+              <a class="rx-btn rx-btn-ghost rx-btn-sm" href="#/s/${encodeURIComponent(s.id)}">Open</a>
+              <select class="rx-status-select" data-id="${s.id}">${statuses.map(st => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${statusLabel(st)}</option>`).join('')}</select>
+            </div>
+            ${notes ? `<div class="rx-admin-notes">${notes}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function renderBody() {
+    switch (state.tab) {
+      case 'submit': return renderSubmitTab();
+      case 'vote': return renderVoteTab();
+      case 'leaderboard': return renderLeaderboardTab();
+      case 'judge': return renderJudgeTab();
+      case 'admin': return renderAdminTab();
+      default: return '';
+    }
+  }
+
+  // ---------------- Landing (Home) ----------------
+  function primaryCta() {
+    switch (getCurrentPhase().key) {
+      case 'voting_open': return { label: 'Vote now', go: 'vote' };
+      case 'finalists': return { label: 'See the finalists', go: 'leaderboard' };
+      case 'submissions_open': return { label: 'Submit a session', go: 'submit' };
+      case 'evaluator_review': return { label: 'Submissions closed', scroll: '#rx-dates' };
+      default: return { label: 'Submissions open soon', scroll: '#rx-dates' };
+    }
+  }
+  function voteCta() {
+    switch (getCurrentPhase().key) {
+      case 'voting_open': return { label: 'Browse and vote on sessions', go: 'vote' };
+      case 'finalists': return { label: 'See the leaderboard', go: 'leaderboard' };
+      default: return { label: 'Voting opens soon', scroll: '#rx-dates' };
+    }
+  }
+  function lpBtn(cta, cls, style) {
+    const attr = cta.go ? 'data-go="' + cta.go + '"' : 'data-scroll="' + cta.scroll + '"';
+    return '<button class="rx-lp-btn rx-lp-btn-primary ' + (cls || '') + '"' + (style ? ' style="' + style + '"' : '') + ' ' + attr + '>' + cta.label + '</button>';
+  }
+  function footerCopy() {
+    switch (getCurrentPhase().key) {
+      case 'submissions_open': return { eyebrow: 'Submissions close August 21', h2: 'Ready to make your case?', body: 'CourtCall submissions are open now and close August 21st. The stage is open. What do you want to talk about?' };
+      case 'evaluator_review': return { eyebrow: 'Submissions under review', h2: 'Sessions in review', body: 'Submissions are closed and under review by the RacquetX Editorial Team and Industry Advisors. Community voting opens September 4th.' };
+      case 'voting_open': return { eyebrow: 'Community voting is open', h2: 'Back the sessions you believe in', body: 'Community voting runs through October 9th. Read the proposals and cast your votes for the conversations you want on the stage.' };
+      case 'finalists': return { eyebrow: 'Finalists announced November 1', h2: 'See you in Fort Lauderdale', body: 'The finalists have been selected. See which conversations made it to the RacquetX 2027 stage.' };
+      default: return { eyebrow: 'Submissions open July 15', h2: 'Ready to make your case?', body: 'CourtCall submissions open July 15th and close August 21st. The stage is open. What do you want to talk about?' };
+    }
+  }
+
+  function renderHome() {
+    return `
+    <div class="rx-lp">
+      <nav class="rx-lp-nav">
+        <div class="rx-lp-nav-inner">
+          <button class="rx-lp-logo" data-home>racquetx</button>
+          <div class="rx-lp-navlinks">
+            <a data-scroll="#rx-about" href="#">About</a>
+            <a data-scroll="#rx-process" href="#">How to submit</a>
+            <a data-scroll="#rx-formats" href="#">Session formats</a>
+            <a data-scroll="#rx-community" href="#">Community vote</a>
+          </div>
+        </div>
+      </nav>
+
+      <header class="rx-lp-sec rx-lp-teal rx-lp-hero">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-eyebrow">RacquetX 2027 &middot; Fort Lauderdale, FL &middot; April 9th, 2027</p>
+          <h1 class="rx-lp-h1">CourtCall: Serve up a session.</h1>
+          <p class="rx-lp-herosub">The open call for sessions at RacquetX 2027. If you have a perspective the industry needs to hear, this is your stage.</p>
+          <div class="rx-lp-btns">
+            ${lpBtn(primaryCta())}
+            <a class="rx-lp-btn rx-lp-btn-secondary" data-scroll="#rx-about" href="#">Learn more</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="rx-lp-sec rx-lp-creamdark rx-fade" id="rx-about">
+        <div class="rx-lp-inner rx-lp-about">
+          <p>CourtCall is <b>RacquetX 2027</b>'s open call for community-driven sessions. Anyone working in the racquet sports industry, from operators and brands to investors and media, can submit a session idea. The strongest proposals go to a community vote. The industry decides what belongs on the stage.</p>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-cream rx-fade" id="rx-dates">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-label">Key dates</p>
+          <div class="rx-lp-timeline">
+            <div class="rx-lp-node"><span class="rx-lp-chip">Jul 15</span><div class="rx-lp-dot"></div><h3>Submissions open</h3><p>CourtCall goes live. Start building your session proposal.</p></div>
+            <div class="rx-lp-node"><span class="rx-lp-chip">Aug 21</span><div class="rx-lp-dot"></div><h3>Submissions close</h3><p>Final deadline to submit. No extensions.</p></div>
+            <div class="rx-lp-node"><span class="rx-lp-chip">Sep 4 &ndash; Oct 9</span><div class="rx-lp-dot"></div><h3>Community voting</h3><p>Approved sessions go live for public vote. Rally your community.</p></div>
+            <div class="rx-lp-node"><span class="rx-lp-chip">Nov 1</span><div class="rx-lp-dot"></div><h3>Finalists announced</h3><p>Selected sessions are revealed. See you in Fort Lauderdale.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-teal rx-lp-pull rx-fade">
+        <div class="rx-lp-inner">
+          <p>This is not a content competition. It is a signal test. The sessions that make it to the stage are the ones the industry actually needs to have.</p>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-cream rx-fade" id="rx-process">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-label">How to submit</p>
+          <h2 class="rx-lp-h2">The application process</h2>
+          <p class="rx-lp-intro">Submitting is straightforward. Building a proposal worth voting for takes more thought. Here is what the process looks like from start to stage.</p>
+          <div class="rx-lp-grid2">
+            <div class="rx-lp-card"><p class="rx-lp-step">Step 1</p><h3>Create your submission</h3><p>Fill out the CourtCall submission form. You will need a session title, a short description (what is the conversation and why does it matter now), your proposed format, your speaker lineup, and a brief bio for each participant. Save your progress and return before the deadline.</p></div>
+            <div class="rx-lp-card"><p class="rx-lp-step">Step 2</p><h3>Internal review</h3><p>After submissions close on August 21st, the RacquetX Editorial Team and Industry Advisors review every proposal. Sessions are evaluated for relevance, quality, and fit within the RacquetX 2027 program. Approved sessions advance to community voting.</p></div>
+            <div class="rx-lp-card"><p class="rx-lp-step">Step 3</p><h3>Community voting</h3><p>Approved proposals go live on September 4th. Anyone can vote by providing their email. Share your session, rally your network, and make the case for why your conversation belongs at RacquetX 2027. Voting closes October 9th.</p></div>
+            <div class="rx-lp-card"><p class="rx-lp-step">Step 4</p><h3>Final selection</h3><p>Community vote totals are one input. The RacquetX Editorial Team and Industry Advisors make the final selections, ensuring the program reflects the breadth and depth of the industry. Finalists are notified and publicly announced on November 1st.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-pine rx-fade" id="rx-strong">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-label on-dark">What we're looking for</p>
+          <h2 class="rx-lp-h2" style="color:var(--cream);">What makes a strong RacquetX session</h2>
+          <div class="rx-lp-grid3" style="margin-top:40px;">
+            <div class="rx-lp-feat"><h3>Specificity over breadth</h3><p>The strongest proposals have a tight, specific angle, not a broad topic. "The economics of multi-sport conversion" beats "the future of clubs." Name the exact conversation you want to have.</p></div>
+            <div class="rx-lp-feat"><h3>Operational relevance</h3><p>RacquetX audiences are operators, investors, and brand leaders. Your session should send them back to their business with something they can use. What is the real-world takeaway?</p></div>
+            <div class="rx-lp-feat"><h3>The right people in the room</h3><p>The speaker lineup matters as much as the topic. Bring people who have done the thing, not just studied it. Lived experience and earned perspective are what make sessions worth attending in person.</p></div>
+            <div class="rx-lp-feat"><h3>A clear point of view</h3><p>Presentations that try to cover all sides of a topic often say nothing memorable. The best RacquetX sessions take a position and defend it. Agree or disagree, the audience should leave with something to argue about.</p></div>
+            <div class="rx-lp-feat"><h3>Timeliness</h3><p>What is happening in the industry right now that your session speaks to? CourtCall sessions should feel urgent, conversations the industry needs to have this year, not evergreen topics that could have run in 2022.</p></div>
+            <div class="rx-lp-feat"><h3>Proof your work</h3><p>A well-written proposal signals a well-prepared session. Read it once more before you submit. If the abstract is vague, the session will be too. Precision in the proposal is the first indicator of quality on stage.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-cream rx-fade" id="rx-formats">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-label">Session formats</p>
+          <h2 class="rx-lp-h2">Choose your format</h2>
+          <p class="rx-lp-intro">Every session type is built for a different kind of conversation. Choose the format that serves your idea best, not the one that feels most familiar.</p>
+          <div class="rx-lp-formats">
+            <div class="rx-lp-fmt"><div class="rx-lp-fmt-top"><span class="rx-lp-fmt-name">Panel</span><span class="rx-lp-fmt-count">Up to 4 speakers incl. moderator</span></div><p>A structured discussion that brings multiple perspectives to a defined topic. Panels work best when the speakers meaningfully disagree, or come from genuinely different vantage points. Moderators are optional but should be neutral facilitators, not participants. No exceptions on the four-speaker limit.</p></div>
+            <div class="rx-lp-fmt"><div class="rx-lp-fmt-top"><span class="rx-lp-fmt-name">Presentation</span><span class="rx-lp-fmt-count">1&ndash;2 speakers</span></div><p>A focused deep dive led by one or two speakers with original thinking, data, or research to share. Presentations work best when the speaker has something to show, a case study, a framework, a finding, not just a perspective. Slides are common but not required.</p></div>
+            <div class="rx-lp-fmt"><div class="rx-lp-fmt-top"><span class="rx-lp-fmt-name">Fireside chat</span><span class="rx-lp-fmt-count">2 speakers</span></div><p>A candid conversation between a moderator and a guest, designed to surface insights that a formal panel format often does not. Best suited for industry leaders with a story to tell or a contrarian take worth drawing out. The best fireside chats feel like a conversation worth eavesdropping on.</p></div>
+            <div class="rx-lp-fmt"><div class="rx-lp-fmt-top"><span class="rx-lp-fmt-name">Workshop</span><span class="rx-lp-fmt-count">1&ndash;2 facilitators</span></div><p>A hands-on, participatory session where attendees leave with something built, practiced, or decided, not just heard. Workshops require a clear structure and a defined output. If you cannot describe what participants will walk away with, reconsider the format.</p></div>
+            <div class="rx-lp-fmt"><div class="rx-lp-fmt-top"><span class="rx-lp-fmt-name">Meet up</span><span class="rx-lp-fmt-count">1&ndash;2 hosts</span></div><p>A structured networking or community gathering for people with a shared role, interest, or challenge. Hosted by one or two people who set a topic and guide the conversation, not a free-for-all mixer. Best for building connections that do not happen in a theatre-style session.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-creamdark rx-fade" id="rx-community">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-label">Community vote</p>
+          <div class="rx-lp-vote">
+            <div>
+              <h2 class="rx-lp-h2">Your vote shapes the program</h2>
+              <p>Community voting opens September 4th and runs through October 9th. Every approved CourtCall submission goes to a public vote during this window. Vote totals are one factor in the final selection, alongside the judgment of the RacquetX Editorial Team and Industry Advisors.</p>
+              <p>No follower count advantage here. A well-reasoned proposal from a first-time speaker competes on the same terms as a proposal from a known name. The community vote is a signal, not a verdict.</p>
+              <div class="rx-lp-weight">
+                <div class="rx-lp-weight-b"><div class="wl">Community</div><div class="wd">Vote is one factor</div></div>
+                <div class="rx-lp-weight-b"><div class="wl">Editorial</div><div class="wd">Team reviews all</div></div>
+                <div class="rx-lp-weight-b"><div class="wl">RacquetX</div><div class="wd">Makes final call</div></div>
+              </div>
+              <div class="rx-lp-btns">
+                ${lpBtn(voteCta(), '', 'background:var(--pine);color:var(--cream);')}
+              </div>
+            </div>
+            <div class="rx-lp-howto">
+              <h3>How to vote</h3>
+              <ol>
+                <li><b>Browse the sessions.</b><span>When voting opens on September 4th, every approved CourtCall submission is published publicly. Read through the proposals, title, description, and speaker lineup.</span></li>
+                <li><b>Cast your vote.</b><span>Each voter gets one vote per session. Enter your email to confirm your vote. Your email will be used to keep you informed about RacquetX 2027, nothing else.</span></li>
+                <li><b>Share the sessions you believe in.</b><span>The voting window is your opportunity to rally the industry around the conversations you think should happen. Share directly, post to LinkedIn, and tell your community to weigh in.</span></li>
+                <li><b>Results announced November 1st.</b><span>Finalists are notified directly and announced publicly. If your session is selected, the RacquetX team will be in touch with next steps.</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rx-lp-sec rx-lp-teal rx-lp-cta rx-fade" id="rx-cta">
+        <div class="rx-lp-inner">
+          <p class="rx-lp-label on-dark">${footerCopy().eyebrow}</p>
+          <h2>${footerCopy().h2}</h2>
+          <p class="rx-lp-ctabody">${footerCopy().body}</p>
+          <div class="rx-lp-btns">${lpBtn(primaryCta())}</div>
+          <div class="rx-lp-contact">Questions or issues?<br><a href="mailto:mary@racquetx.com">mary@racquetx.com</a></div>
+        </div>
+      </section>
+
+      <footer class="rx-lp-foot">
+        <div class="rx-lp-foot-inner">
+          <span>&copy; 2026 RacquetX. All rights reserved.</span>
+          <a href="https://theracquetx.com" target="_blank" rel="noopener">THERACQUETX.COM</a>
+        </div>
+      </footer>
+    </div>`;
+  }
+
+  function attachHomeHandlers() {
+    root.querySelectorAll('.rx-demo-jump').forEach(btn => btn.addEventListener('click', () => setPhase(btn.dataset.phase)));
+    const resetBtn = root.querySelector('[data-reset]');
+    if (resetBtn) resetBtn.addEventListener('click', resetDemo);
+
+    root.querySelectorAll('[data-home]').forEach(el => el.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' })));
+    root.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => goApp(el.dataset.go)));
+    root.querySelectorAll('[data-scroll]').forEach(el => el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = root.querySelector(el.dataset.scroll);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const faders = root.querySelectorAll('.rx-fade');
+    if (reduce || !('IntersectionObserver' in window)) {
+      faders.forEach(f => f.classList.add('rx-in'));
+    } else {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('rx-in'); obs.unobserve(en.target); } });
+      }, { threshold: 0.12 });
+      faders.forEach(f => obs.observe(f));
+    }
+  }
+
+  function render() {
+    if (state.route && state.route.name === 'session') {
+      root.innerHTML = renderSessionPage(state.route.id);
+      attachSessionHandlers();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (state.view === 'home') {
+      root.innerHTML = renderDemoBar() + renderHome();
+      attachHomeHandlers();
+      return;
+    }
+    root.innerHTML = renderHeader() + '<div class="rx-wrap">' + renderBody() + '</div>';
+    attachHandlers();
+  }
+
+  function goApp(tab) {
+    state.justSubmitted = null;
+    location.hash = '';
+    setState({ view: 'app', route: null, tab: tab || 'vote', msg: null, confirmLock: false });
+    window.scrollTo(0, 0);
+  }
+  function goHome() {
+    location.hash = '';
+    setState({ view: 'home', route: null, msg: null });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------------- Handlers ----------------
+  function bindThumbs(container) {
+    container.querySelectorAll('.rx-thumbs').forEach(el => {
+      el.querySelectorAll('.rx-thumb').forEach(btn => {
+        btn.addEventListener('click', () => { if (!btn.disabled) toggleVote(el.dataset.id); });
+      });
+    });
+  }
+  function bindEmailForm(scope) {
+    const form = scope.querySelector('#rx-email-form');
+    if (form) form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector('#rx-email-input');
+      captureEmail(input ? input.value : '');
+    });
+  }
+
+  function compressImage(file, cb) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 320, scale = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        try { cb(canvas.toDataURL('image/jpeg', 0.82)); } catch (err) { cb(null); }
+      };
+      img.onerror = () => cb(null);
+      img.src = e.target.result;
+    };
+    reader.onerror = () => cb(null);
+    reader.readAsDataURL(file);
+  }
+
+  function bindSpeakerRow(row) {
+    const removeBtn = row.querySelector('[data-remove-speaker]');
+    if (removeBtn) removeBtn.addEventListener('click', () => {
+      row.remove();
+      const rows = document.querySelectorAll('#rx-speakers .rx-speaker-row');
+      rows.forEach((r, i) => { const n = r.querySelector('.rx-speaker-n'); if (n) n.textContent = 'Speaker ' + (i + 1); });
+    });
+    const fileInput = row.querySelector('.rx-headshot-input');
+    if (fileInput) fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const preview = row.querySelector('.rx-headshot-preview');
+      preview.innerHTML = '<span>&hellip;</span>';
+      compressImage(file, dataUri => {
+        if (dataUri) { preview.setAttribute('data-headshot', dataUri); preview.innerHTML = '<img src="' + dataUri + '" alt="preview">'; }
+        else { preview.innerHTML = '<span>Failed</span>'; }
+      });
+    });
+  }
+
+  function bindCounters(scope) {
+    scope.querySelectorAll('[data-count-for]').forEach(counter => {
+      const name = counter.getAttribute('data-count-for');
+      const max = parseInt(counter.getAttribute('data-max'), 10);
+      const input = scope.querySelector('[data-f="' + name + '"]');
+      if (!input) return;
+      const update = () => {
+        const len = input.value.length;
+        counter.textContent = len + ' / ' + max;
+        counter.classList.toggle('over', len > max);
+      };
+      input.addEventListener('input', update);
+      update();
+    });
+  }
+
+  function attachSessionHandlers() {
+    const home = root.querySelector('[data-home]');
+    if (home) home.addEventListener('click', (e) => { e.preventDefault(); state.justSubmitted = null; location.hash = ''; setState({ route: null }); });
+    bindThumbs(root);
+    bindEmailForm(root);
+    const copyBtn = root.querySelector('#rx-copy-btn');
+    const input = root.querySelector('#rx-share-input');
+    function copyText(text, note) {
+      const done = () => setState({ shareNote: note });
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { if (input) { input.select(); document.execCommand('copy'); } done(); });
+        else { if (input) { input.select(); document.execCommand('copy'); } done(); }
+      } catch (e) { done(); }
+    }
+    if (copyBtn && input) copyBtn.addEventListener('click', () => copyText(input.value, 'Link copied to your clipboard.'));
+    const nativeBtn = root.querySelector('#rx-native-share');
+    if (nativeBtn) nativeBtn.addEventListener('click', () => {
+      if (navigator.share && input) navigator.share({ title: 'RacquetX CourtCall', url: input.value }).catch(() => {});
+      else if (input) copyText(input.value, 'Link copied to your clipboard.');
+    });
+    const igBtn = root.querySelector('#rx-instagram-share');
+    if (igBtn) igBtn.addEventListener('click', () => {
+      const cap = input ? input.value : '';
+      copyText(cap, 'Link copied — paste it into your Instagram story, post, or bio.');
+      try { window.open('https://www.instagram.com/', '_blank', 'noopener'); } catch (e) {}
+    });
+  }
+
+  function attachHandlers() {
+    root.querySelectorAll('.rx-demo-jump').forEach(btn => btn.addEventListener('click', () => setPhase(btn.dataset.phase)));
+    const resetBtn = root.querySelector('[data-reset]');
+    if (resetBtn) resetBtn.addEventListener('click', resetDemo);
+    root.querySelectorAll('[data-gohome]').forEach(el => el.addEventListener('click', goHome));
+    root.querySelectorAll('.rx-tab').forEach(btn => btn.addEventListener('click', () => setState({ tab: btn.dataset.tab, msg: null, confirmLock: false })));
+
+    const submitForm = root.querySelector('#rx-submit-form');
+    if (submitForm) {
+      bindCounters(submitForm);
+      document.querySelectorAll('#rx-speakers .rx-speaker-row').forEach(bindSpeakerRow);
+      const addBtn = submitForm.querySelector('#rx-add-speaker');
+      if (addBtn) addBtn.addEventListener('click', () => {
+        const wrap = submitForm.querySelector('#rx-speakers');
+        const idx = wrap.querySelectorAll('.rx-speaker-row').length;
+        const tpl = document.createElement('template');
+        tpl.innerHTML = speakerRowHtml(idx, true).trim();
+        const row = tpl.content.firstChild;
+        wrap.appendChild(row);
+        bindSpeakerRow(row);
+      });
+      submitForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSubmit(submitForm);
+      });
+    }
+
+    bindThumbs(root);
+    bindEmailForm(root);
+    const changeEmailBtn = root.querySelector('[data-change-email]');
+    if (changeEmailBtn) changeEmailBtn.addEventListener('click', changeEmail);
+    const submitVotesBtn = root.querySelector('[data-submit-votes]');
+    if (submitVotesBtn) submitVotesBtn.addEventListener('click', () => { if (!submitVotesBtn.disabled) setState({ confirmLock: true, msg: null }); });
+    const confirmLockBtn = root.querySelector('[data-confirm-lock]');
+    if (confirmLockBtn) confirmLockBtn.addEventListener('click', submitVotes);
+    const cancelLockBtn = root.querySelector('[data-cancel-lock]');
+    if (cancelLockBtn) cancelLockBtn.addEventListener('click', () => setState({ confirmLock: false }));
+
+    const copyEmailsBtn = root.querySelector('#rx-copy-emails');
+    if (copyEmailsBtn) copyEmailsBtn.addEventListener('click', () => {
+      const text = state.communityEmails.map(e => e.email).join('\n');
+      const done = () => setState({ msg: { type: 'ok', text: 'Copied ' + state.communityEmails.length + ' emails to your clipboard.' } });
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+        else done();
+      } catch (e) { done(); }
+    });
+    const exportBtn = root.querySelector('#rx-export-emails');
+    if (exportBtn) exportBtn.addEventListener('click', () => {
+      const rows = [['email', 'signup_date']].concat(state.communityEmails.map(e => [e.email, e.createdAt ? new Date(e.createdAt).toISOString().slice(0, 10) : '']));
+      const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'racquetx-community-emails.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+
+    const gateForm = root.querySelector('#rx-gate-form');
+    if (gateForm) gateForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(gateForm), kind = gateForm.dataset.kind, passcode = fd.get('passcode');
+      if (kind === 'judge') {
+        const judgeName = (fd.get('judgeName') || '').trim();
+        if (passcode === CONFIG.judgePasscode && judgeName) setState({ judgeUnlocked: true, judgeName, msg: null });
+        else setState({ msg: { type: 'err', text: 'Check your name and passcode, then try again.' } });
+      } else {
+        if (passcode === CONFIG.adminPasscode) setState({ adminUnlocked: true, msg: null });
+        else setState({ msg: { type: 'err', text: 'That passcode did not match.' } });
+      }
+    });
+
+    root.querySelectorAll('.rx-judge-form').forEach(form => form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = form.dataset.id;
+      let valid = true;
+      const criteriaScores = CONFIG.judgeCriteria.map((c, ci) => {
+        const v = parseInt(form.querySelector('[data-c="' + ci + '"]').value, 10);
+        if (isNaN(v) || v < 1 || v > 5) { valid = false; return null; }
+        return v;
+      });
+      if (!valid) { setState({ msg: { type: 'err', text: 'Score every criterion from 1 to 5 before saving.' } }); return; }
+      submitJudgeScore(id, criteriaScores, form.querySelector('[data-notes]').value);
+    }));
+
+    root.querySelectorAll('.rx-status-select').forEach(sel => sel.addEventListener('change', () => setStatus(sel.dataset.id, sel.value)));
+
+    const phaseSelect = root.querySelector('#rx-phase-override');
+    if (phaseSelect) phaseSelect.addEventListener('change', () => setPhase(phaseSelect.value));
+  }
+
+  function fval(form, name) { const el = form.querySelector('[data-f="' + name + '"]'); return el ? el.value.trim() : ''; }
+
+  function handleSubmit(form) {
+    const L = CONFIG.limits;
+    const title = fval(form, 'title');
+    const type = fval(form, 'type');
+    const track = fval(form, 'track');
+    const description = fval(form, 'description');
+    const takeaways = [fval(form, 't0'), fval(form, 't1'), fval(form, 't2')];
+    const submitter = { name: fval(form, 'sub_name'), email: fval(form, 'sub_email'), mobile: fval(form, 'sub_mobile') };
+    const consent = form.querySelector('[data-f="consent"]').checked;
+
+    const speakers = [...form.querySelectorAll('#rx-speakers .rx-speaker-row')].map(row => ({
+      name: (row.querySelector('[data-f="name"]').value || '').trim(),
+      title: (row.querySelector('[data-f="title"]').value || '').trim(),
+      company: (row.querySelector('[data-f="company"]').value || '').trim(),
+      email: (row.querySelector('[data-f="email"]').value || '').trim(),
+      mobile: (row.querySelector('[data-f="mobile"]').value || '').trim(),
+      headshot: row.querySelector('.rx-headshot-preview').getAttribute('data-headshot') || ''
+    }));
+
+    const errs = [];
+    if (!title) errs.push('a session title');
+    else if (title.length > L.title) errs.push('a title under ' + L.title + ' characters');
+    if (!description) errs.push('a description');
+    else if (description.length > L.description) errs.push('a description under ' + L.description + ' characters');
+    if (takeaways.some(t => !t)) errs.push('all three takeaways');
+    else if (takeaways.some(t => t.length > L.takeaway)) errs.push('takeaways under ' + L.takeaway + ' characters each');
+
+    const speakerComplete = speakers.filter(sp => sp.name && sp.title && sp.company && sp.email && sp.mobile);
+    if (!speakerComplete.length) errs.push('at least one speaker with name, title, company, email and mobile');
+    else if (speakerComplete.some(sp => !emailish(sp.email))) errs.push('a valid email for every speaker');
+    else if (speakerComplete.some(sp => !sp.headshot)) errs.push('a headshot for every speaker');
+    else if (speakerComplete.length !== speakers.length) errs.push('every speaker fully filled in (or remove the blank ones)');
+
+    if (!submitter.name || !submitter.email || !submitter.mobile) errs.push('your name, email and mobile as submitter');
+    else if (!emailish(submitter.email)) errs.push('a valid submitter email');
+    if (!consent) errs.push('the consent confirmation');
+
+    if (errs.length) {
+      setState({ msg: { type: 'err', text: 'Almost there — please add ' + errs.join('; ') + '.' } });
+      const first = root.querySelector('.rx-msg'); if (first) first.scrollIntoView({ block: 'center' });
+      return;
+    }
+
+    submitEntry({ title, type, track, description, takeaways, speakers, submitter, consent: true });
+  }
+
+  function parseHash() {
+    const m = (location.hash || '').match(/^#\/s\/(.+)$/);
+    return m ? { name: 'session', id: decodeURIComponent(m[1]) } : null;
+  }
+  window.addEventListener('hashchange', () => {
+    const route = parseHash();
+    if (!route) state.justSubmitted = null;
+    setState({ route, shareNote: null });
+  });
+
+  // ---------------- Boot ----------------
+  store.load();
+  if (!store.get('seeded')) seed();
+  loadAll();
+  state.route = parseHash();
+  render();
+})();
+</script>
+</body>
+</html>
